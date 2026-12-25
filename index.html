@@ -1,0 +1,1080 @@
+<!doctype html>
+<html lang="vi">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Mammon · Thu chi & Wishlist</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      color-scheme: dark;
+      background: #081815;
+      color: #effff7;
+      font: 15px/1.5 system-ui;
+      margin: auto;
+      padding: 24px;
+      width: min(1100px, 100%);
+      --mint: #64fabb;
+      --edge: #26453d;
+    }
+    header,
+    .row,
+    nav,
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    header {
+      border-bottom: 1px solid var(--edge);
+      padding-bottom: 18px;
+    }
+    a,
+    .in {
+      color: var(--mint);
+      text-decoration: none;
+    }
+    a,
+    small,
+    footer {
+      font: 14px monospace;
+    }
+    small,
+    footer,
+    p,
+    label {
+      color: #abc6be;
+    }
+    h1 {
+      letter-spacing: -1px;
+      font-size: clamp(28px, 5vw, 40px);
+      margin: 28px 0 18px;
+    }
+    h2 {
+      font-size: 18px;
+      margin: 0;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      border: 1px solid var(--edge);
+      background: #102823;
+      color: inherit;
+      padding: 10px 14px;
+      border-radius: 10px;
+      min-width: 0;
+    }
+    button {
+      cursor: pointer;
+    }
+    button:hover,
+    input:focus,
+    select:focus {
+      border-color: var(--mint);
+    }
+    .primary {
+      background: var(--mint);
+      color: #07251c;
+      font-weight: 700;
+    }
+    section,
+    aside,
+    dialog {
+      background: #0d211d;
+      border: 1px solid var(--edge);
+      padding: 22px;
+      border-radius: 18px;
+      color: inherit;
+    }
+    main,
+    .stats {
+      display: grid;
+      gap: 16px;
+      margin: 18px 0;
+      grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    }
+    .stats {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .stats section:first-child {
+      background:
+        radial-gradient(circle at 100% 0, #21634c, transparent 75%), #103129;
+    }
+    strong {
+      display: block;
+      font-size: clamp(19px, 2.2vw, 28px);
+      margin-top: 10px;
+      overflow-wrap: anywhere;
+    }
+    .out {
+      color: #ffa998;
+    }
+    #ring {
+      height: 165px;
+      width: 165px;
+      border-radius: 50%;
+      margin: 24px auto;
+      display: grid;
+      place-items: center;
+    }
+    #ring b {
+      border-radius: 50%;
+      background: #0d211d;
+      width: 132px;
+      height: 132px;
+      display: grid;
+      place-content: center;
+      text-align: center;
+      font-size: 22px;
+    }
+    i {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 8px;
+    }
+    #legend .row {
+      margin-top: 12px;
+      font-size: 14px;
+    }
+    #list button {
+      display: flex;
+      align-items: center;
+      text-align: left;
+      gap: 12px;
+      width: 100%;
+      background: none;
+      padding: 16px 0;
+      border: none;
+      border-bottom: 1px solid var(--edge);
+      border-radius: 0;
+    }
+    #list button:hover {
+      background: #16332c;
+    }
+    span {
+      overflow-wrap: anywhere;
+    }
+    #list b {
+      margin-left: auto;
+      white-space: nowrap;
+    }
+    #list small {
+      display: block;
+      margin-top: 4px;
+      font: 13px system-ui;
+    }
+    #list p {
+      text-align: center;
+      margin: 55px 0 18px;
+    }
+    nav {
+      margin: 18px 0;
+    }
+    nav input {
+      flex: 1;
+      width: 100px;
+    }
+    dialog {
+      width: min(420px, 94vw);
+    }
+    dialog::backdrop {
+      background: #0009;
+    }
+    label {
+      display: grid;
+      gap: 5px;
+      margin: 14px 0;
+    }
+    footer {
+      line-height: 1.6;
+    }
+    @media (max-width: 740px) {
+      body {
+        padding: 14px;
+      }
+      main {
+        grid-template-columns: 100%;
+      }
+      .stats {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .stats section:first-child {
+        grid-column: span 2;
+      }
+      section,
+      aside {
+        padding: 14px;
+      }
+      button,
+      input,
+      select {
+        padding: 9px;
+        font-size: 14px;
+      }
+      #list b {
+        white-space: normal;
+        text-align: right;
+      }
+      strong {
+        font-size: 17px;
+      }
+      .stats section:first-child strong {
+        font-size: 28px;
+      }
+    }
+    summary {
+      cursor: pointer;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--edge);
+    }
+    summary b {
+      float: right;
+    }
+    summary i {
+      margin-left: 6px;
+    }
+    details .row {
+      padding-left: 16px;
+      color: #abc6be;
+    }
+    #chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    #chips button {
+      font-size: 13px;
+      padding: 5px 9px;
+    }
+    dialog {
+      overflow: auto;
+    }
+    #cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    #cards section {
+      overflow-wrap: anywhere;
+    }
+    progress {
+      width: 100%;
+      height: 14px;
+      accent-color: var(--mint);
+    }
+    hr {
+      border: 0;
+      border-bottom: 1px solid var(--edge);
+      margin: 18px 0;
+    }
+    .goal {
+      background:
+        radial-gradient(circle at 95% 10%, #215945, transparent 65%), #103129;
+    }
+    .goal strong {
+      color: var(--mint);
+      font-size: 32px;
+    }
+    .goal p {
+      margin-bottom: 0;
+    }
+  </style>
+  <header>
+    <a href="https://qtuan.vercel.app/#projects">◈ MAMMON</a
+    ><button id="demo">Xem dữ liệu mẫu</button>
+    <button id="auth">Đăng nhập Google</button>
+  </header>
+  <div class="row" style="margin-top: 16px">
+    <span id="identity"></span
+    ><small id="sync" aria-live="polite">Lưu trên thiết bị</small
+    ><button hidden id="refresh">Làm mới</button
+    ><button hidden id="import">Nhập dữ liệu trên máy</button>
+  </div>
+  <nav style="justify-content: flex-start">
+    <button class="primary" id="ledgerTab">Thu chi</button
+    ><button id="wishTab">♡ Wishlist</button>
+  </nav>
+  <div id="ledger">
+    <div class="row">
+      <h1>Sổ thu chi</h1>
+      <div class="row">
+        <button id="prev" aria-label="Tháng trước">‹</button><b id="period"></b
+        ><button id="next" aria-label="Tháng sau">›</button>
+      </div>
+      <button class="primary" id="add">＋ Thêm giao dịch</button>
+    </div>
+    <div class="stats">
+      <section>Chênh lệch tháng<strong id="net"></strong></section>
+      <section>↙ Tổng thu<strong class="in" id="income"></strong></section>
+      <section>↗ Tổng chi<strong class="out" id="expense"></strong></section>
+    </div>
+    <main>
+      <section>
+        <div class="row">
+          <h2>Giao dịch</h2>
+          <button id="csv">↓ CSV tháng</button>
+        </div>
+        <nav>
+          <input
+            id="search"
+            placeholder="Tìm ghi chú, danh mục"
+            type="search"
+          /><select aria-label="Lọc giao dịch" id="filter">
+            <option value="">Tất cả</option>
+            <option>Chi</option>
+            <option>Thu</option>
+          </select>
+        </nav>
+        <div id="list"></div>
+      </section>
+      <aside>
+        <div class="row">
+          <h2>Theo danh mục</h2>
+          <select id="flow" aria-label="Dòng tiền">
+            <option value="Chi">Tiền ra</option>
+            <option value="Thu">Tiền vào</option>
+          </select>
+        </div>
+        <div id="ring"></div>
+        <div id="legend"></div>
+      </aside>
+    </main>
+  </div>
+  <div hidden id="wishes">
+    <div class="row">
+      <h1>Wishlist</h1>
+      <button id="newWish" class="primary">＋ Thêm mục tiêu</button>
+    </div>
+    <section class="goal">
+      <small>TỔNG CẦN TIẾT KIỆM THÊM</small><strong id="missing"></strong>
+      <p id="summary"></p>
+    </section>
+    <p>
+      Tiền dành dụm chỉ dùng để theo dõi tiến độ. Khi mua, bạn có thể ghi khoản
+      chi vào sổ.
+    </p>
+    <div id="cards"></div>
+    <dialog id="wishModal">
+      <form id="wishForm">
+        <div class="row">
+          <h2>Mục tiêu mua sắm</h2>
+          <button type="button" id="cancelWish">✕</button>
+        </div>
+        <label
+          >Tên món đồ<input
+            required
+            pattern=".*\S.*"
+            maxlength="90"
+            id="item"
+            placeholder="Ví dụ: Laptop"
+        /></label>
+        <label
+          >Giá mục tiêu (VNĐ)<input
+            type="number"
+            min="1"
+            max="999999999999"
+            required
+            id="cost"
+        /></label>
+        <label
+          >Đã dành dụm (VNĐ)<input
+            type="number"
+            min="0"
+            max="999999999999"
+            value="0"
+            required
+            id="saved"
+        /></label>
+        <label>Ngày dự kiến mua<input type="date" id="deadline" /></label>
+        <label
+          >Link sản phẩm<input
+            type="url"
+            pattern="https?://.+"
+            id="link"
+            placeholder="https://…"
+        /></label>
+        <div class="row">
+          <button type="button" id="removeWish" class="out">Xóa</button
+          ><button class="primary">Lưu mục tiêu</button>
+        </div>
+      </form>
+    </dialog>
+  </div>
+  <footer id="status"></footer>
+  <dialog id="modal">
+    <form id="form">
+      <div class="row">
+        <h2 id="title"></h2>
+        <button type="button" id="close" aria-label="Đóng">✕</button>
+      </div>
+      <label
+        >Loại<select id="kind">
+          <option>Chi</option>
+          <option>Thu</option>
+        </select></label
+      >
+      <label
+        >Số tiền (VNĐ)<input
+          required
+          type="number"
+          inputmode="numeric"
+          min="1"
+          max="999999999999"
+          id="amount"
+          placeholder="50000"
+      /></label>
+      <label>Danh mục<select id="category"></select></label>
+      <label
+        >Danh mục con<input
+          id="sub"
+          placeholder="Chọn bên dưới hoặc nhập tên mới"
+          maxlength="48"
+      /></label>
+      <div id="chips"></div>
+      <label
+        >Ngày<input
+          required
+          type="date"
+          min="1000-01-01"
+          max="9999-12-31"
+          id="day"
+      /></label>
+      <label
+        >Ghi chú<input
+          id="note"
+          maxlength="100"
+          placeholder="Ví dụ: Cà phê sáng"
+      /></label>
+      <div class="row">
+        <button type="button" class="out" id="remove">Xóa</button
+        ><button class="primary">Lưu giao dịch</button>
+      </div>
+    </form>
+  </dialog>
+  <script
+    src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.99.2/dist/umd/supabase.js"
+    integrity="sha384-gR+nPwX1PwdgknfqcTGf0tHzK6EMViTnsFoV4WNsEHSjlrbmXQRotyhvmrj/BYHn"
+    crossorigin="anonymous"
+  ></script>
+  <script>
+    const db = window.supabase?.createClient(
+      "https://mttyhhcxjeplzmfvwpyd.supabase.co",
+      "sb_publishable_4gi6syG735cdQkiyvu2cmQ_uotlzXWW",
+      { auth: { flowType: "pkce" } },
+    );
+
+    const $ = (id) => document.getElementById(id),
+      key = "qtuan.expenses.v1";
+    const today = () => {
+      const d = new Date();
+      return new Date(+d - d.getTimezoneOffset() * 60000)
+        .toISOString()
+        .slice(0, 10);
+    };
+    const money = (n) => n.toLocaleString("vi-VN") + " ₫";
+    const groups = {
+      Chi: [
+        "Ăn uống",
+        "Di chuyển",
+        "Nhà ở",
+        "Mua sắm",
+        "Giải trí",
+        "Sức khỏe",
+        "Khác",
+      ],
+      Thu: ["Lương", "Thưởng", "Đầu tư", "Khác"],
+    };
+    const colors = [
+      "#64fabb",
+      "#79baff",
+      "#ffc477",
+      "#cf9bff",
+      "#ff9989",
+      "#ffeb88",
+      "#aaa",
+    ];
+    let month = today().slice(0, 7),
+      demo = false,
+      editing,
+      real = [],
+      raw,
+      rows = [];
+    try {
+      raw = localStorage.getItem(key);
+      real = JSON.parse(raw || "[]");
+    } catch {
+      alert("Không đọc được dữ liệu. Hãy kiểm tra quyền lưu trữ.");
+    }
+    let samples = [];
+    function changeMonth(step) {
+      const date = new Date(month + "-01T00:00Z");
+      date.setUTCMonth(date.getUTCMonth() + step);
+      if (date.getUTCFullYear() >= 1000 && date.getUTCFullYear() <= 9999)
+        month = date.toISOString().slice(0, 7);
+      render();
+    }
+    $("prev").onclick = () => changeMonth(-1);
+    $("next").onclick = () => changeMonth(1);
+    $("demo").onclick = () => {
+      demo = !demo;
+      if (demo)
+        samples = [
+          "Lương tháng",
+          "Tiền thuê nhà",
+          "Đi siêu thị",
+          "Xăng xe",
+          "Xem phim",
+          "Bữa trưa",
+        ].map((note, i) => ({
+          note,
+          sub: [
+            "Lương chính",
+            "Tiền thuê",
+            "Thực phẩm",
+            "Xăng xe",
+            "Phim",
+            "Ăn trưa",
+          ][i],
+          id: String(i),
+          kind: i ? "Chi" : "Thu",
+          category: [
+            "Lương",
+            "Nhà ở",
+            "Mua sắm",
+            "Di chuyển",
+            "Giải trí",
+            "Ăn uống",
+          ][i],
+          amount: [18000, 4500, 620, 150, 210, 85][i] * 1000,
+          day: month + "-0" + (i + 1),
+        }));
+      if (demo)
+        samples.push({
+          id: "goal",
+          day: "",
+          kind: "wish",
+          item: "Tai nghe",
+          cost: 2000000,
+          saved: 1250000,
+        });
+      render();
+    };
+    function render() {
+      controls();
+      renderWishes();
+      $("period").textContent =
+        "Tháng " + month.slice(5) + " / " + month.slice(0, 4);
+      $("demo").textContent = demo ? "Thoát chế độ mẫu" : "Xem dữ liệu mẫu";
+      $("status").textContent = demo
+        ? "Dữ liệu mẫu · Thay đổi sẽ mất khi thoát."
+        : owner
+          ? "Sổ cá nhân trên Supabase · Chọn giao dịch để sửa hoặc xóa."
+          : "Chỉ lưu trong trình duyệt này · Chọn giao dịch để sửa hoặc xóa.";
+      rows = localBook()
+        .filter((x) => x.kind !== "wish" && x.day.startsWith(month))
+        .sort((a, b) => b.day.localeCompare(a.day));
+      const total = (kind) =>
+        rows.reduce((s, x) => s + (x.kind === kind ? x.amount : 0), 0);
+      const income = total("Thu"),
+        expense = total("Chi");
+      $("income").textContent = money(income);
+      $("expense").textContent = money(expense);
+      $("net").textContent = money(income - expense);
+      $("csv").disabled = !rows.length;
+      let start = 0,
+        stops = [];
+      $("legend").replaceChildren();
+      const flow = $("flow").value,
+        totalFlow = total(flow);
+      groups[flow].forEach((cat, i) => {
+        const parts = new Map();
+        let sum = 0;
+        for (const x of rows) {
+          if (x.kind !== flow || x.category !== cat) continue;
+          const name = x.sub || "Chưa phân loại";
+          parts.set(name, (parts.get(name) || 0) + x.amount);
+          sum += x.amount;
+        }
+        if (!sum) return;
+        const end = start + (100 * sum) / totalFlow;
+        stops.push(colors[i] + " " + start + "% " + end + "%");
+        start = end;
+        const details = document.createElement("details");
+        details.innerHTML =
+          "<summary><b>" +
+          money(sum) +
+          '</b><i style="background:' +
+          colors[i] +
+          '"></i>' +
+          cat +
+          "</summary>";
+        for (const [name, value] of [...parts].sort((a, b) => b[1] - a[1])) {
+          const line = document.createElement("div");
+          line.className = "row";
+          line.innerHTML = "<span></span><b>" + money(value) + "</b>";
+          line.firstChild.textContent = name;
+          details.append(line);
+        }
+        $("legend").append(details);
+      });
+      $("ring").style.background = totalFlow
+        ? "conic-gradient(" + stops.join(",") + ")"
+        : "#203c35";
+      $("ring").innerHTML =
+        "<b>" +
+        rows.filter((x) => x.kind === flow).length +
+        "<small>khoản " +
+        flow.toLowerCase() +
+        "</small></b>";
+      if (!totalFlow)
+        $("legend").textContent =
+          "Chưa có khoản " + flow.toLowerCase() + " trong tháng.";
+      showList();
+    }
+    function showList() {
+      const list = $("list");
+      list.replaceChildren();
+      for (const x of rows) {
+        if ($("filter").value && $("filter").value !== x.kind) continue;
+        if (
+          !(x.note + " " + x.category + " " + (x.sub || ""))
+            .toLowerCase()
+            .includes($("search").value.trim().toLowerCase())
+        )
+          continue;
+        const btn = document.createElement("button");
+        btn.innerHTML = "<span></span><b></b>›";
+        btn.firstChild.textContent = x.note || x.category;
+        const sub = document.createElement("small");
+        sub.textContent =
+          x.day.slice(5).split("-").reverse().join("/") +
+          " · " +
+          x.category +
+          (x.sub ? " › " + x.sub : "");
+        btn.firstChild.append(sub);
+        const b = btn.querySelector("b");
+        b.className = x.kind === "Chi" ? "out" : "in";
+        b.textContent = (x.kind === "Chi" ? "−" : "+") + money(x.amount);
+        btn.onclick = () => openForm(x);
+        list.append(btn);
+      }
+      if (!list.children.length)
+        list.innerHTML = rows.length
+          ? "<p>Không tìm thấy giao dịch.</p>"
+          : "<p>Tháng này chưa có giao dịch.<br>Chọn “Thêm giao dịch” để bắt đầu.</p>";
+    }
+    $("filter").onchange = $("search").oninput = showList;
+    function categories() {
+      $("category").replaceChildren(
+        ...groups[$("kind").value].map((c) => new Option(c, c)),
+      );
+    }
+    const suggestions = {
+      "Ăn uống": ["Ăn sáng", "Ăn trưa", "Ăn tối", "Cà phê", "Đi chợ"],
+      "Di chuyển": ["Xăng xe", "Gửi xe", "Taxi"],
+      "Nhà ở": ["Tiền thuê", "Điện", "Nước", "Internet"],
+      "Mua sắm": ["Quần áo", "Đồ gia dụng", "Thực phẩm"],
+      "Giải trí": ["Phim", "Game", "Du lịch"],
+      "Sức khỏe": ["Khám bệnh", "Thuốc", "Gym"],
+      Lương: ["Lương chính", "Làm thêm", "Phụ cấp"],
+      Thưởng: ["Thưởng tháng", "Thưởng Tết"],
+      "Đầu tư": ["Lãi tiết kiệm", "Cổ tức"],
+    };
+    function chips() {
+      const cat = $("category").value;
+      $("sub").value = "";
+      const names = new Set(
+        localBook()
+          .filter(
+            (x) => x.kind === $("kind").value && x.category === cat && x.sub,
+          )
+          .map((x) => x.sub),
+      );
+      for (const name of suggestions[cat] || []) names.add(name);
+      $("chips").replaceChildren(
+        ...Array.from(names, (name) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = name;
+          btn.onclick = () => ($("sub").value = name);
+          return btn;
+        }),
+      );
+    }
+    $("flow").onchange = render;
+    $("category").onchange = chips;
+    $("kind").onchange = () => {
+      categories();
+      chips();
+    };
+    function openForm(x) {
+      editing = x;
+      $("form").reset();
+      $("title").textContent = x ? "Sửa giao dịch" : "Thêm giao dịch";
+      $("remove").hidden = !x;
+      $("day").value = today().startsWith(month) ? today() : month + "-01";
+      if (x) $("kind").value = x.kind;
+      categories();
+      if (x)
+        for (const field of ["amount", "category", "day", "note"])
+          $(field).value = x[field];
+      chips();
+      $("sub").value = x?.sub || "";
+      $("modal").showModal();
+      $("amount").focus();
+    }
+    $("add").onclick = () => openForm();
+    $("close").onclick = () => $("modal").close();
+    async function save(entry) {
+      if (busy) return;
+      const data = localBook().filter((x) => x.id !== editing?.id);
+      if (entry) data.unshift(entry);
+      if (!(await persist(data))) return;
+      finish(entry);
+    }
+    async function persist(data) {
+      if (demo) samples = data;
+      else if (owner) {
+        if (!(await write(data))) return;
+      } else
+        try {
+          if (raw === undefined || localStorage.getItem(key) !== raw)
+            return alert(
+              "Dữ liệu đã thay đổi hoặc không đọc được. Hãy tải lại trang.",
+            );
+          const json = JSON.stringify(data);
+          localStorage.setItem(key, json);
+          raw = json;
+          real = data;
+        } catch {
+          return alert("Không thể lưu. Kiểm tra dung lượng và quyền lưu trữ.");
+        }
+      return true;
+    }
+    function finish(entry) {
+      if (entry) month = entry.day.slice(0, 7);
+      $("filter").value = $("search").value = "";
+      $("modal").close();
+      render();
+    }
+    $("form").onsubmit = (e) => {
+      e.preventDefault();
+      save({
+        id: editing?.id || crypto.randomUUID(),
+        amount: +$("amount").value,
+        kind: $("kind").value,
+        category: $("category").value,
+        sub: $("sub").value.trim(),
+        day: $("day").value,
+        note: $("note").value.trim(),
+      });
+    };
+    $("remove").onclick = () => {
+      if (confirm("Xóa giao dịch này?")) save();
+    };
+    $("csv").onclick = () => {
+      const lines = rows.map((x) =>
+        [x.day, x.kind, x.category, x.sub || "", x.amount, x.note]
+          .map(
+            (v) =>
+              '"' +
+              String(v)
+                .replace(/^[=+@-]/, "'$&")
+                .replaceAll('"', '""') +
+              '"',
+          )
+          .join(","),
+      );
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(
+        new Blob(
+          [
+            "\uFEFFNgày,Loại,Danh mục,Danh mục con,VNĐ,Ghi chú\r\n" +
+              lines.join("\r\n"),
+          ],
+          { type: "text/csv;charset=utf-8" },
+        ),
+      );
+      a.download = (demo ? "mau-" : "thu-chi-") + month + ".csv";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    };
+    let owner = null,
+      revision = null,
+      cloud = [],
+      ready = false,
+      busy = false,
+      epoch = 0;
+    const localBook = () => (demo ? samples : owner ? cloud : real);
+    let currentWish;
+    function switchView(wishes) {
+      $("ledger").hidden = wishes;
+      $("wishes").hidden = !wishes;
+      $("ledgerTab").classList.toggle("primary", !wishes);
+      $("wishTab").classList.toggle("primary", wishes);
+    }
+    $("ledgerTab").onclick = () => switchView(false);
+    $("wishTab").onclick = () => switchView(true);
+    function wishEditor(w) {
+      currentWish = w;
+      $("wishForm").reset();
+      $("removeWish").hidden = !w;
+      if (w)
+        for (const k of ["item", "cost", "saved", "deadline", "link"])
+          $(k).value = w[k] ?? "";
+      $("wishModal").showModal();
+    }
+    $("newWish").onclick = () => wishEditor();
+    $("cancelWish").onclick = () => $("wishModal").close();
+    $("wishModal").oncancel = (e) => {
+      if (busy) e.preventDefault();
+    };
+    async function updateWish(item, transaction) {
+      if (busy) return;
+      const next = localBook().filter((x) => x.id !== currentWish?.id);
+      if (item) next.unshift(item);
+      if (transaction) next.unshift(transaction);
+      if (await persist(next)) {
+        $("wishModal").close();
+        if (transaction) {
+          month = transaction.day.slice(0, 7);
+          $("filter").value = $("search").value = "";
+          switchView(false);
+        }
+        render();
+      }
+    }
+    $("wishForm").onsubmit = (e) => {
+      e.preventDefault();
+      updateWish({
+        kind: "wish",
+        day: "",
+        id: currentWish?.id || crypto.randomUUID(),
+        item: $("item").value.trim(),
+        cost: +$("cost").value,
+        saved: +$("saved").value,
+        deadline: $("deadline").value,
+        link: $("link").value,
+      });
+    };
+    $("removeWish").onclick = () => {
+      if (confirm("Xóa mục tiêu này?")) updateWish();
+    };
+    function renderWishes() {
+      const goals = localBook()
+        .filter((x) => x.kind === "wish")
+        .sort((a, b) =>
+          (a.deadline || "9999").localeCompare(b.deadline || "9999"),
+        );
+      const left = (w) => Math.max(0, w.cost - w.saved);
+      $("missing").textContent = money(goals.reduce((s, w) => s + left(w), 0));
+      $("summary").textContent = goals.length
+        ? goals.filter((w) => !left(w)).length +
+          " / " +
+          goals.length +
+          " mục tiêu đã đủ tiền"
+        : "Thêm món đồ đầu tiên để bắt đầu tiết kiệm.";
+      $("cards").replaceChildren();
+      $("newWish").disabled = $("add").disabled;
+      $("cards").inert = busy;
+      $("wishForm").inert = busy;
+      for (const w of goals) {
+        const card = document.createElement("section");
+        card.innerHTML =
+          '<div class="row"><h2></h2><small></small></div><p></p><progress></progress><div class="row"><b class="in"></b><span></span></div><hr><div class="row"><button>Cập nhật</button><button>Mua & ghi chi</button></div>';
+        const q = (s) => card.querySelector(s);
+        q("h2").textContent = w.item;
+        q("small").textContent = w.deadline
+          ? w.deadline.split("-").reverse().join("/")
+          : "";
+        q("p").textContent = money(w.saved) + " / " + money(w.cost);
+        q("progress").max = w.cost;
+        q("progress").value = w.saved;
+        q("b").textContent = left(w)
+          ? "Còn thiếu " + money(left(w))
+          : "Đã đủ tiền";
+        q("span").textContent =
+          Math.floor(100 * Math.min(1, w.saved / w.cost)) + "%";
+        if (/^https?:\/\//i.test(w.link)) {
+          const a = document.createElement("a");
+          a.href = w.link;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = "Xem sản phẩm ↗";
+          q("hr").before(a);
+        }
+        q("button").onclick = () => wishEditor(w);
+        q("button:last-child").onclick = () => {
+          if (
+            !confirm(
+              "Ghi chi " +
+                money(w.cost) +
+                " cho " +
+                w.item +
+                " hôm nay và bỏ khỏi Wishlist?",
+            )
+          )
+            return;
+          currentWish = w;
+          updateWish(null, {
+            id: crypto.randomUUID(),
+            day: today(),
+            kind: "Chi",
+            category: "Mua sắm",
+            sub: "Wishlist",
+            amount: w.cost,
+            note: w.item,
+          });
+        };
+        $("cards").append(card);
+      }
+    }
+    function controls() {
+      $("auth").disabled = !db || busy || demo;
+      $("auth").textContent = owner ? "Đăng xuất" : "Đăng nhập Google";
+      $("refresh").hidden = !owner || demo;
+      $("import").hidden =
+        !owner ||
+        demo ||
+        !ready ||
+        !real.some((x) => !cloud.some((y) => y.id === x.id));
+      $("add").disabled = busy || (!demo && !!owner && !ready);
+      $("list").inert = busy;
+      for (const id of ["demo", "refresh", "import", "form"])
+        $(id).inert = busy;
+    }
+    function account(user) {
+      if ((user?.id || null) === owner) return;
+      epoch++;
+      owner = user?.id || null;
+      $("modal").close();
+      $("search").value = $("filter").value = "";
+      $("wishModal").close();
+      busy = ready = demo = false;
+      revision = null;
+      cloud = [];
+      $("identity").textContent = user?.email || "";
+      $("sync").textContent = owner ? "Đang tải…" : "Lưu trên thiết bị";
+      render();
+      if (owner) setTimeout(refresh, 0);
+    }
+    async function operation(fn) {
+      if (!owner || busy || demo) return false;
+      const ticket = epoch;
+      busy = true;
+      controls();
+      try {
+        const result = await fn();
+        if (ticket !== epoch) return false;
+        if (result.error) throw result.error;
+        cloud = result.data?.entries || [];
+        revision = result.data?.revision || null;
+        ready = true;
+        $("sync").textContent =
+          "Đã đồng bộ · " + new Date().toLocaleTimeString("vi-VN");
+        return true;
+      } catch (e) {
+        if (ticket !== epoch) return false;
+        $("sync").textContent =
+          e.code === "PGRST205"
+            ? "Chưa có bảng. Chạy expenses/setup.sql trong Supabase."
+            : e.code === "23505" || e.code === "PGRST116"
+              ? "Sổ đã thay đổi. Làm mới rồi thử lại."
+              : "Không thể đồng bộ. Kiểm tra mạng và thử lại.";
+        if ($("modal").open || $("wishModal").open)
+          alert("Chưa xác nhận lưu. " + $("sync").textContent);
+        return false;
+      } finally {
+        if (ticket === epoch) {
+          busy = false;
+          render();
+        }
+      }
+    }
+    function refresh() {
+      if (!owner || busy || demo || $("modal").open || $("wishModal").open)
+        return;
+      return operation(() =>
+        db
+          .from("expense_transactions")
+          .select("entries,revision")
+          .eq("owner", owner)
+          .maybeSingle(),
+      );
+    }
+    function write(entries) {
+      if (!ready) return false;
+      return operation(() => {
+        const table = db.from("expense_transactions");
+        const book = { owner, entries, revision: crypto.randomUUID() };
+        return (
+          revision
+            ? table.update(book).eq("owner", owner).eq("revision", revision)
+            : table.insert(book)
+        )
+          .select("entries,revision")
+          .single();
+      });
+    }
+    $("refresh").onclick = refresh;
+    window.addEventListener("focus", refresh);
+    $("import").onclick = async () => {
+      const extra = real.filter((x) => !cloud.some((y) => x.id === y.id));
+      if (
+        confirm(
+          "Sao chép " +
+            extra.length +
+            " mục trên máy vào " +
+            $("identity").textContent +
+            "? Bản trên máy vẫn được giữ.",
+        )
+      )
+        await write([...cloud, ...extra]);
+    };
+    $("modal").oncancel = (e) => {
+      if (busy) e.preventDefault();
+    };
+    $("auth").onclick = async () => {
+      try {
+        if (owner) {
+          if (
+            !confirm(
+              "Đăng xuất tài khoản trên trình duyệt này, bao gồm cả /win?",
+            )
+          )
+            return;
+          const { error } = await db.auth.signOut({ scope: "local" });
+          if (error) throw error;
+        } else {
+          if (location.pathname.startsWith("/expenses"))
+            sessionStorage.setItem("expenses.return", String(Date.now()));
+          const { error } = await db.auth.signInWithOAuth({
+            provider: "google",
+            options: {
+              redirectTo:
+                location.origin +
+                (location.pathname.startsWith("/expenses") ? "/win" : "/"),
+            },
+          });
+          if (error) throw error;
+        }
+      } catch {
+        alert("Không thể kết nối tài khoản. Vui lòng thử lại.");
+      }
+    };
+    render();
+    if (db)
+      db.auth.onAuthStateChange((event, session) => account(session?.user));
+    else $("sync").textContent = "Google không khả dụng · Chỉ lưu trên máy";
+  </script>
+</html>
