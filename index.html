@@ -290,7 +290,7 @@
     }
   </style>
   <header>
-    <a href="https://qtuan.vercel.app/#projects">◈ MAMMON</a
+    <a href="/">◈ MAMMON</a
     ><button id="demo">Xem dữ liệu mẫu</button>
     <button id="auth">Đăng nhập Google</button>
   </header>
@@ -1049,21 +1049,17 @@
         if (owner) {
           if (
             !confirm(
-              "Đăng xuất tài khoản trên trình duyệt này, bao gồm cả /win?",
+              "Đăng xuất khỏi Mammon trên trình duyệt này?",
             )
           )
             return;
           const { error } = await db.auth.signOut({ scope: "local" });
           if (error) throw error;
         } else {
-          if (location.pathname.startsWith("/expenses"))
-            sessionStorage.setItem("expenses.return", String(Date.now()));
           const { error } = await db.auth.signInWithOAuth({
             provider: "google",
             options: {
-              redirectTo:
-                location.origin +
-                (location.pathname.startsWith("/expenses") ? "/win" : "/"),
+              redirectTo: location.origin + "/",
             },
           });
           if (error) throw error;
