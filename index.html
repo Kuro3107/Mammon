@@ -290,8 +290,7 @@
     }
   </style>
   <header>
-    <a href="/">◈ MAMMON</a
-    ><button id="demo">Xem dữ liệu mẫu</button>
+    <a href="/">◈ MAMMON</a><button id="demo">Xem dữ liệu mẫu</button>
     <button id="auth">Đăng nhập Google</button>
   </header>
   <div class="row" style="margin-top: 16px">
@@ -299,6 +298,8 @@
     ><small id="sync" aria-live="polite">Lưu trên thiết bị</small
     ><button hidden id="refresh">Làm mới</button
     ><button hidden id="import">Nhập dữ liệu trên máy</button>
+    <button id="transfer">Nhập bản sao JSON</button
+    ><input id="backup" hidden type="file" accept=".json" />
   </div>
   <nav style="justify-content: flex-start">
     <button class="primary" id="ledgerTab">Thu chi</button
@@ -816,6 +817,64 @@
       busy = false,
       epoch = 0;
     const localBook = () => (demo ? samples : owner ? cloud : real);
+    $("transfer").onclick = () => $("backup").click();
+    $("backup").onchange = async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      e.target.value = "";
+      const ticket = epoch;
+      try {
+        const entries = JSON.parse(await file.text());
+        if (ticket !== epoch || busy || demo || (owner && !ready)) return;
+        const validDate = (s) =>
+          typeof s === "string" &&
+          /^\d{4}-\d\d-\d\d$/.test(s) &&
+          Number.isFinite(Date.parse(s));
+        const positive = (n) => Number.isSafeInteger(n) && n > 0;
+        const str = (s) => typeof s === "string";
+        const valid = (x) =>
+          x &&
+          str(x.id) &&
+          x.id &&
+          (x.kind === "wish"
+            ? x.day === "" &&
+              str(x.item) &&
+              positive(x.cost) &&
+              Number.isSafeInteger(x.saved) &&
+              x.saved >= 0 &&
+              (!x.deadline || validDate(x.deadline)) &&
+              (!x.link || str(x.link))
+            : ["Chi", "Thu"].includes(x.kind) &&
+              groups[x.kind].includes(x.category) &&
+              validDate(x.day) &&
+              positive(x.amount) &&
+              str(x.note) &&
+              (!x.sub || str(x.sub)));
+        if (!Array.isArray(entries) || !entries.every(valid)) throw Error();
+        const seen = new Set(localBook().map((x) => x.id));
+        const extra = entries.filter((x) => {
+          if (seen.has(x.id)) return false;
+          seen.add(x.id);
+          return true;
+        });
+        if (!extra.length) return alert("Không có mục mới để nhập.");
+        if (
+          confirm(
+            "Thêm " +
+              extra.length +
+              " mục vào " +
+              (owner ? $("identity").textContent : "trình duyệt này") +
+              "? Bỏ qua " +
+              (entries.length - extra.length) +
+              " mục trùng mã.",
+          ) &&
+          (await persist([...localBook(), ...extra]))
+        )
+          render();
+      } catch {
+        alert("Không thể nhập. Hãy chọn bản sao JSON từ trang cũ.");
+      }
+    };
     let currentWish;
     function switchView(wishes) {
       $("ledger").hidden = wishes;
@@ -940,6 +999,7 @@
       }
     }
     function controls() {
+      $("transfer").disabled = busy || demo || Boolean(owner && !ready);
       $("auth").disabled = !db || busy || demo;
       $("auth").textContent = owner ? "Đăng xuất" : "Đăng nhập Google";
       $("refresh").hidden = !owner || demo;
@@ -1047,12 +1107,7 @@
     $("auth").onclick = async () => {
       try {
         if (owner) {
-          if (
-            !confirm(
-              "Đăng xuất khỏi Mammon trên trình duyệt này?",
-            )
-          )
-            return;
+          if (!confirm("Đăng xuất khỏi Mammon trên trình duyệt này?")) return;
           const { error } = await db.auth.signOut({ scope: "local" });
           if (error) throw error;
         } else {
