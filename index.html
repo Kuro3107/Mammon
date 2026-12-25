@@ -303,7 +303,7 @@
   </div>
   <nav style="justify-content: flex-start">
     <button class="primary" id="ledgerTab">Thu chi</button
-    ><button id="wishTab">♡ Wishlist</button>
+    ><button id="wishTab">♡ Wishlist</button><button id="debtTab">Nợ</button>
   </nav>
   <div id="ledger">
     <div class="row">
@@ -380,6 +380,55 @@
         <div id="legend"></div>
       </aside>
     </main>
+  </div>
+  <div hidden id="debts">
+    <div class="row">
+      <h1>Nợ phải trả</h1>
+      <button class="primary" id="newDebt">＋ Thêm khoản nợ</button>
+    </div>
+    <section class="goal">
+      <small>TỔNG CÒN NỢ</small><strong id="owed"></strong>
+      <p id="debtCount"></p>
+    </section>
+    <p role="status" class="in" id="debtMessage"></p>
+    <div id="debtList"></div>
+    <dialog id="debtModal">
+      <form id="debtForm">
+        <h2 id="debtTitle"></h2>
+        <label id="debtLabel"
+          >Tên khoản nợ hoặc người cho vay<input
+            id="debtName"
+            maxlength="80"
+            required
+            pattern=".*\S.*"
+        /></label>
+        <p id="prior"></p>
+        <label
+          ><span id="valueTitle"></span
+          ><input
+            type="number"
+            min="1"
+            step="1"
+            id="payment"
+            inputmode="numeric"
+            required
+        /></label>
+        <div id="options">
+          <button type="button" id="full">Trả hết</button>
+          <p id="afterPay" aria-live="polite"></p>
+          <label style="display: flex; align-items: center"
+            ><input type="checkbox" id="post" />Ghi chi hôm nay và trừ số
+            dư</label
+          >
+          <small>Bỏ chọn nếu bạn đã ghi khoản chi này.</small>
+        </div>
+        <hr />
+        <div class="row">
+          <button type="button" id="dismissDebt">Hủy</button
+          ><button class="primary" id="commitDebt">Lưu</button>
+        </div>
+      </form>
+    </dialog>
   </div>
   <div hidden id="wishes">
     <div class="row">
@@ -557,6 +606,7 @@
     $("prev").onclick = () => changeMonth(-1);
     $("next").onclick = () => changeMonth(1);
     $("demo").onclick = () => {
+      $("debtMessage").textContent = "";
       demo = !demo;
       if (demo)
         samples = [
@@ -660,6 +710,7 @@
       controls();
       displayBalance();
       renderWishes();
+      renderDebts();
       $("period").textContent =
         "Tháng " + month.slice(5) + " / " + month.slice(0, 4);
       $("demo").textContent = demo ? "Thoát chế độ mẫu" : "Xem dữ liệu mẫu";
@@ -925,24 +976,30 @@
           x &&
           str(x.id) &&
           x.id &&
-          (x.kind === "balance"
-            ? x.id === "balance-v1" &&
-              x.day === "" &&
-              Number.isSafeInteger(x.offset)
-            : x.kind === "wish"
-              ? x.day === "" &&
-                str(x.item) &&
-                positive(x.cost) &&
-                Number.isSafeInteger(x.saved) &&
-                x.saved >= 0 &&
-                (!x.deadline || validDate(x.deadline)) &&
-                (!x.link || str(x.link))
-              : ["Chi", "Thu"].includes(x.kind) &&
-                groups[x.kind].includes(x.category) &&
-                validDate(x.day) &&
-                positive(x.amount) &&
-                str(x.note) &&
-                (!x.sub || str(x.sub)));
+          (x.kind === "debt"
+            ? x.day === "" &&
+              str(x.name) &&
+              positive(x.original) &&
+              positive(x.remaining) &&
+              x.remaining <= x.original
+            : x.kind === "balance"
+              ? x.id === "balance-v1" &&
+                x.day === "" &&
+                Number.isSafeInteger(x.offset)
+              : x.kind === "wish"
+                ? x.day === "" &&
+                  str(x.item) &&
+                  positive(x.cost) &&
+                  Number.isSafeInteger(x.saved) &&
+                  x.saved >= 0 &&
+                  (!x.deadline || validDate(x.deadline)) &&
+                  (!x.link || str(x.link))
+                : ["Chi", "Thu"].includes(x.kind) &&
+                  groups[x.kind].includes(x.category) &&
+                  validDate(x.day) &&
+                  positive(x.amount) &&
+                  str(x.note) &&
+                  (!x.sub || str(x.sub)));
         if (!Array.isArray(entries) || !entries.every(valid)) throw Error();
         const seen = new Set(localBook().map((x) => x.id));
         const extra = entries.filter((x) => {
@@ -969,10 +1026,129 @@
       }
     };
     let currentWish;
-    function switchView(wishes) {
-      $("ledger").hidden = wishes;
+    let paying = null;
+    $("debtTab").onclick = () => switchView(false, true);
+    $("newDebt").onclick = () => debtEditor(null);
+    $("dismissDebt").onclick = () => $("debtModal").close();
+    $("debtModal").oncancel = (e) => {
+      if (busy) e.preventDefault();
+    };
+    function debtEditor(d) {
+      paying = d;
+      $("debtForm").reset();
+      $("debtMessage").textContent = "";
+      $("debtTitle").textContent = d ? "Trả nợ · " + d.name : "Thêm khoản nợ";
+      $("debtLabel").style.display = d ? "none" : "grid";
+      $("debtName").disabled = !!d;
+      $("options").hidden = !d;
+      $("prior").textContent = d
+        ? "Đang nợ " + money(d.remaining)
+        : "Theo dõi riêng, không thay đổi số dư.";
+      $("valueTitle").textContent = d
+        ? "Số tiền đã trả lần này (VNĐ)"
+        : "Số tiền còn nợ (VNĐ)";
+      $("payment").max = d ? d.remaining : 999999999999;
+      $("afterPay").textContent = "";
+      $("commitDebt").textContent = d ? "Xác nhận trả" : "Thêm khoản nợ";
+      $("debtModal").showModal();
+      $(d ? "payment" : "debtName").focus();
+    }
+    $("payment").oninput = () => {
+      if (!paying) return;
+      const left = paying.remaining - Number($("payment").value);
+      $("afterPay").textContent =
+        left < 0
+          ? "Số tiền vượt quá khoản nợ"
+          : left
+            ? "Sau khi trả còn " + money(left)
+            : "Trả xong sẽ xóa khoản nợ khỏi danh sách.";
+    };
+    $("full").onclick = () => {
+      $("payment").value = paying.remaining;
+      $("payment").oninput();
+    };
+    $("debtForm").onsubmit = async (e) => {
+      e.preventDefault();
+      if (busy || !$("debtModal").open) return;
+      const amount = Number($("payment").value);
+      const d = paying;
+      const next = localBook().filter((x) => x.id !== d?.id);
+      let message = "Đã thêm khoản nợ.";
+      if (d) {
+        const remaining = d.remaining - amount;
+        if (remaining < 0) return;
+        if (remaining) next.unshift({ ...d, remaining });
+        message =
+          d.name +
+          " · " +
+          (remaining ? "Còn nợ " + money(remaining) : "Đã trả xong ✓");
+        if ($("post").checked)
+          next.unshift({
+            id: crypto.randomUUID(),
+            day: today(),
+            kind: "Chi",
+            category: "Khác",
+            sub: "Trả nợ",
+            amount,
+            note: d.name,
+          });
+      } else
+        next.unshift({
+          id: crypto.randomUUID(),
+          day: "",
+          kind: "debt",
+          name: $("debtName").value.trim(),
+          original: amount,
+          remaining: amount,
+        });
+      if (await persist(next)) {
+        $("debtModal").close();
+        $("debtMessage").textContent = message;
+        render();
+      }
+    };
+    function renderDebts() {
+      const debts = localBook().filter((x) => x.kind === "debt");
+      $("newDebt").disabled = $("add").disabled;
+      $("debtForm").inert = busy;
+      $("debtList").inert = busy;
+      $("owed").textContent =
+        owner && !demo && !ready
+          ? "—"
+          : money(debts.reduce((n, d) => n + d.remaining, 0));
+      $("debtCount").textContent =
+        owner && !demo && !ready
+          ? "Đang chờ dữ liệu"
+          : debts.length
+            ? debts.length + " khoản chưa trả hết"
+            : "Không có khoản nợ nào.";
+      $("debtList").replaceChildren();
+      for (const d of debts) {
+        const card = document.createElement("section");
+        card.style.marginBottom = "14px";
+        card.innerHTML =
+          '<div class="row"><h2 style="overflow-wrap:anywhere"></h2><b class="out"></b></div><progress></progress><div class="row"><small></small><button>Trả nợ</button></div>';
+        const part = (k) => card.querySelector(k);
+        part("h2").textContent = d.name;
+        part("b").textContent = "Còn " + money(d.remaining);
+        part("progress").max = d.original;
+        part("progress").value = d.original - d.remaining;
+        part("small").textContent =
+          "Đã trả " +
+          money(d.original - d.remaining) +
+          " / " +
+          money(d.original);
+        part("button").onclick = () => debtEditor(d);
+        $("debtList").append(card);
+      }
+    }
+    function switchView(wishes, debts = false) {
+      $("debts").hidden = !debts;
+      $("debtTab").classList.toggle("primary", debts);
+
+      $("ledger").hidden = wishes || debts;
       $("wishes").hidden = !wishes;
-      $("ledgerTab").classList.toggle("primary", !wishes);
+      $("ledgerTab").classList.toggle("primary", !wishes && !debts);
       $("wishTab").classList.toggle("primary", wishes);
     }
     $("ledgerTab").onclick = () => switchView(false);
@@ -1114,6 +1290,8 @@
       $("search").value = $("filter").value = "";
       $("wishModal").close();
       $("balanceModal").close();
+      $("debtModal").close();
+      $("debtMessage").textContent = "";
       busy = ready = demo = false;
       revision = null;
       cloud = [];
@@ -1145,7 +1323,12 @@
             : e.code === "23505" || e.code === "PGRST116"
               ? "Sổ đã thay đổi. Làm mới rồi thử lại."
               : "Không thể đồng bộ. Kiểm tra mạng và thử lại.";
-        if ($("modal").open || $("wishModal").open || $("balanceModal").open)
+        if (
+          $("modal").open ||
+          $("wishModal").open ||
+          $("balanceModal").open ||
+          $("debtModal").open
+        )
           alert("Chưa xác nhận lưu. " + $("sync").textContent);
         return false;
       } finally {
@@ -1162,7 +1345,8 @@
         demo ||
         $("modal").open ||
         $("wishModal").open ||
-        $("balanceModal").open
+        $("balanceModal").open ||
+        $("debtModal").open
       )
         return;
       return operation(() =>
