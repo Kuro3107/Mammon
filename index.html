@@ -314,6 +314,36 @@
       </div>
       <button class="primary" id="add">＋ Thêm giao dịch</button>
     </div>
+    <section class="goal row">
+      <div>
+        Số dư hiện tại<strong id="balance"></strong
+        ><small id="balanceHint"></small>
+      </div>
+      <button id="setBalance">Nhập số dư</button>
+    </section>
+    <dialog id="balanceModal">
+      <form id="balanceForm">
+        <h2>Số dư hiện tại</h2>
+        <label
+          >Số tiền thực có hôm nay (VNĐ)<input
+            required
+            id="cash"
+            type="number"
+            step="1"
+            min="-999999999999999"
+            max="999999999999999"
+            placeholder="5000000"
+        /></label>
+        <p>
+          Nhập số dư sau các giao dịch đã ghi. Mammon chỉ điều chỉnh số dư,
+          không tạo khoản thu hay chi.
+        </p>
+        <div class="row">
+          <button id="cancelBalance" type="button">Hủy</button
+          ><button class="primary">Lưu số dư</button>
+        </div>
+      </form>
+    </dialog>
     <div class="stats">
       <section>Chênh lệch tháng<strong id="net"></strong></section>
       <section>↙ Tổng thu<strong class="in" id="income"></strong></section>
@@ -570,8 +600,65 @@
         });
       render();
     };
+    function netToDate(book) {
+      const date = today();
+      return book.reduce(
+        (sum, x) =>
+          x.day > date
+            ? sum
+            : x.kind === "Thu"
+              ? sum + x.amount
+              : x.kind === "Chi"
+                ? sum - x.amount
+                : sum,
+        0,
+      );
+    }
+    function currentBalance() {
+      const book = localBook();
+      return (
+        netToDate(book) + (book.find((x) => x.kind === "balance")?.offset ?? 0)
+      );
+    }
+    function displayBalance() {
+      const defined = localBook().some((x) => x.kind === "balance");
+      const loading = owner && !demo && !ready;
+      $("balance").textContent = loading ? "—" : money(currentBalance());
+      $("balanceHint").textContent = loading
+        ? "Chưa tải được số dư"
+        : defined
+          ? "Tính đến hôm nay · Tất cả các tháng"
+          : "Tạm tính từ thu chi đến hôm nay";
+      $("setBalance").textContent = defined ? "Cập nhật số dư" : "Nhập số dư";
+      $("setBalance").disabled = $("add").disabled;
+      $("balanceForm").inert = busy;
+    }
+    $("setBalance").onclick = () => {
+      $("cash").value = currentBalance();
+      $("balanceModal").showModal();
+      $("cash").select();
+    };
+    $("cancelBalance").onclick = () => $("balanceModal").close();
+    $("balanceModal").oncancel = (e) => {
+      if (busy) e.preventDefault();
+    };
+    $("balanceForm").onsubmit = async (e) => {
+      e.preventDefault();
+      if (busy) return;
+      const book = localBook();
+      const offset = Number($("cash").value) - netToDate(book);
+      if (!Number.isSafeInteger(offset)) return alert("Số tiền vượt giới hạn.");
+      const next = book.filter((x) => x.kind !== "balance");
+      next.push({ kind: "balance", id: "balance-v1", day: "", offset });
+      if (await persist(next)) {
+        $("balanceModal").close();
+        render();
+      }
+    };
+    setInterval(displayBalance, 60000);
     function render() {
       controls();
+      displayBalance();
       renderWishes();
       $("period").textContent =
         "Tháng " + month.slice(5) + " / " + month.slice(0, 4);
@@ -582,7 +669,9 @@
           ? "Sổ cá nhân trên Supabase · Chọn giao dịch để sửa hoặc xóa."
           : "Chỉ lưu trong trình duyệt này · Chọn giao dịch để sửa hoặc xóa.";
       rows = localBook()
-        .filter((x) => x.kind !== "wish" && x.day.startsWith(month))
+        .filter(
+          (x) => ["Thu", "Chi"].includes(x.kind) && x.day.startsWith(month),
+        )
         .sort((a, b) => b.day.localeCompare(a.day));
       const total = (kind) =>
         rows.reduce((s, x) => s + (x.kind === kind ? x.amount : 0), 0);
@@ -836,20 +925,24 @@
           x &&
           str(x.id) &&
           x.id &&
-          (x.kind === "wish"
-            ? x.day === "" &&
-              str(x.item) &&
-              positive(x.cost) &&
-              Number.isSafeInteger(x.saved) &&
-              x.saved >= 0 &&
-              (!x.deadline || validDate(x.deadline)) &&
-              (!x.link || str(x.link))
-            : ["Chi", "Thu"].includes(x.kind) &&
-              groups[x.kind].includes(x.category) &&
-              validDate(x.day) &&
-              positive(x.amount) &&
-              str(x.note) &&
-              (!x.sub || str(x.sub)));
+          (x.kind === "balance"
+            ? x.id === "balance-v1" &&
+              x.day === "" &&
+              Number.isSafeInteger(x.offset)
+            : x.kind === "wish"
+              ? x.day === "" &&
+                str(x.item) &&
+                positive(x.cost) &&
+                Number.isSafeInteger(x.saved) &&
+                x.saved >= 0 &&
+                (!x.deadline || validDate(x.deadline)) &&
+                (!x.link || str(x.link))
+              : ["Chi", "Thu"].includes(x.kind) &&
+                groups[x.kind].includes(x.category) &&
+                validDate(x.day) &&
+                positive(x.amount) &&
+                str(x.note) &&
+                (!x.sub || str(x.sub)));
         if (!Array.isArray(entries) || !entries.every(valid)) throw Error();
         const seen = new Set(localBook().map((x) => x.id));
         const extra = entries.filter((x) => {
@@ -1020,6 +1113,7 @@
       $("modal").close();
       $("search").value = $("filter").value = "";
       $("wishModal").close();
+      $("balanceModal").close();
       busy = ready = demo = false;
       revision = null;
       cloud = [];
@@ -1051,7 +1145,7 @@
             : e.code === "23505" || e.code === "PGRST116"
               ? "Sổ đã thay đổi. Làm mới rồi thử lại."
               : "Không thể đồng bộ. Kiểm tra mạng và thử lại.";
-        if ($("modal").open || $("wishModal").open)
+        if ($("modal").open || $("wishModal").open || $("balanceModal").open)
           alert("Chưa xác nhận lưu. " + $("sync").textContent);
         return false;
       } finally {
@@ -1062,7 +1156,14 @@
       }
     }
     function refresh() {
-      if (!owner || busy || demo || $("modal").open || $("wishModal").open)
+      if (
+        !owner ||
+        busy ||
+        demo ||
+        $("modal").open ||
+        $("wishModal").open ||
+        $("balanceModal").open
+      )
         return;
       return operation(() =>
         db
