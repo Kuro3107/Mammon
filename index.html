@@ -288,6 +288,59 @@
     .goal p {
       margin-bottom: 0;
     }
+
+    .overview {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .overview button {
+      text-align: left;
+      border-radius: 16px;
+      padding: 16px 20px;
+      min-width: 0;
+      background: #0d211d;
+    }
+    .overview b {
+      color: var(--accent);
+      display: flex;
+      justify-content: space-between;
+    }
+    .overview b::after {
+      content: "↗";
+    }
+    .overview strong {
+      font-size: clamp(17px, 2vw, 23px);
+      margin: 6px 0;
+    }
+    .overview small {
+      font: 13px system-ui;
+    }
+    @media (max-width: 700px) {
+      .overview {
+        grid-template-columns: 1fr;
+        gap: 7px;
+      }
+      .overview button {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        padding: 10px 14px;
+        column-gap: 10px;
+      }
+      .overview strong {
+        grid-column: 2;
+        grid-row: 1/3;
+        max-width: 46vw;
+        text-align: right;
+        margin: 0;
+      }
+      .overview b {
+        justify-content: flex-start;
+        gap: 8px;
+      }
+    }
   </style>
   <header>
     <a href="/">◈ MAMMON</a><button id="demo">Xem dữ liệu mẫu</button>
@@ -322,6 +375,19 @@
       </div>
       <button id="setBalance">Nhập số dư</button>
     </section>
+    <div class="overview">
+      <button data-tab="wishTab" style="--accent: #cdb5ff">
+        <b>Wishlist</b><strong id="wishTotal"></strong
+        ><small>Cần tiết kiệm thêm</small>
+      </button>
+      <button data-tab="fundTab" style="--accent: var(--mint)">
+        <b>Quỹ</b><strong id="fundTotal"></strong
+        ><small>Tổng tiền trong các hũ</small>
+      </button>
+      <button data-tab="debtTab" style="--accent: #ffa998">
+        <b>Nợ</b><strong id="debtTotal"></strong><small>Còn phải trả</small>
+      </button>
+    </div>
     <dialog id="balanceModal">
       <form id="balanceForm">
         <h2>Số dư hiện tại</h2>
@@ -1200,6 +1266,14 @@
         render();
       }
     };
+    document.querySelectorAll(".overview button").forEach((button) => {
+      const tab = $(button.dataset.tab);
+      button.onclick = () => {
+        tab.click();
+        tab.focus();
+        tab.scrollIntoView({ block: "nearest" });
+      };
+    });
     function renderDebts() {
       const debts = localBook().filter((x) => x.kind === "debt");
       $("newDebt").disabled = $("add").disabled;
@@ -1209,6 +1283,7 @@
         owner && !demo && !ready
           ? "—"
           : money(debts.reduce((n, d) => n + d.remaining, 0));
+      $("debtTotal").textContent = $("owed").textContent;
       $("debtCount").textContent =
         owner && !demo && !ready
           ? "Đang chờ dữ liệu"
@@ -1390,6 +1465,9 @@
       $("move").disabled = busy || pending || !list.length;
       $("jars").inert = $("jarForm").inert = busy;
       $("free").textContent = pending ? "—" : money(free.left);
+      $("fundTotal").textContent = pending
+        ? "—"
+        : money(currentBalance() - free.left);
       $("allocated").textContent = pending
         ? "Đang chờ dữ liệu"
         : "Trong các hũ " +
@@ -1502,6 +1580,8 @@
         );
       const left = (w) => Math.max(0, w.cost - w.saved);
       $("missing").textContent = money(goals.reduce((s, w) => s + left(w), 0));
+      $("wishTotal").textContent =
+        owner && !demo && !ready ? "—" : $("missing").textContent;
       $("summary").textContent = goals.length
         ? goals.filter((w) => !left(w)).length +
           " / " +
