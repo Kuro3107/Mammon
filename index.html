@@ -303,7 +303,8 @@
   </div>
   <nav style="justify-content: flex-start">
     <button class="primary" id="ledgerTab">Thu chi</button
-    ><button id="wishTab">♡ Wishlist</button><button id="debtTab">Nợ</button>
+    ><button id="wishTab">♡ Wishlist</button><button id="fundTab">Quỹ</button
+    ><button id="debtTab">Nợ</button>
   </nav>
   <div id="ledger">
     <div class="row">
@@ -381,6 +382,82 @@
       </aside>
     </main>
   </div>
+  <div hidden id="funds">
+    <div class="row">
+      <h1>Quỹ chi tiêu</h1>
+      <button id="newJar" class="primary">＋ Tạo hũ</button>
+    </div>
+    <section class="goal">
+      <div class="row">
+        <div>Tiền chưa chia<strong id="free"></strong></div>
+        <button id="move">⇄ Chuyển tiền</button>
+      </div>
+      <p id="allocated"></p>
+      <div
+        id="strip"
+        style="
+          display: flex;
+          height: 10px;
+          border-radius: 10px;
+          overflow: hidden;
+          background: #25463f;
+        "
+      ></div>
+    </section>
+    <p id="jarInfo"></p>
+    <div
+      id="jars"
+      style="
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+        gap: 14px;
+        margin-bottom: 20px;
+      "
+    ></div>
+  </div>
+  <dialog id="jarModal">
+    <form id="jarForm">
+      <h2 id="jarTitle"></h2>
+      <div id="naming">
+        <label
+          >Tên hũ<input
+            id="jarName"
+            maxlength="45"
+            required
+            pattern=".*\S.*"
+            placeholder="Ăn uống, nhà ở, dự phòng…"
+            list="ideas"
+        /></label>
+        <datalist id="ideas">
+          <option>Ăn uống</option>
+          <option>Đi lại</option>
+          <option>Nhà ở</option>
+          <option>Giải trí</option>
+          <option>Tiết kiệm</option>
+          <option>Dự phòng</option>
+        </datalist>
+      </div>
+      <div id="moving">
+        <label>Từ<select id="fromJar"></select></label
+        ><label>Đến<select id="toJar"></select></label>
+      </div>
+      <label id="jarValue"
+        ><span id="valueText"></span
+        ><input
+          type="number"
+          id="fundAmount"
+          required
+          step="1"
+          inputmode="numeric"
+      /></label>
+      <p id="fundHint"></p>
+      <div class="row">
+        <button type="button" id="cancelJar">Hủy</button
+        ><button class="out" type="button" id="dropJar">Xóa hũ</button
+        ><button class="primary">Lưu</button>
+      </div>
+    </form>
+  </dialog>
   <div hidden id="debts">
     <div class="row">
       <h1>Nợ phải trả</h1>
@@ -513,7 +590,8 @@
           id="amount"
           placeholder="50000"
       /></label>
-      <label>Danh mục<select id="category"></select></label>
+      <label>Hũ tiền<select id="jar"></select></label
+      ><label>Danh mục<select id="category"></select></label>
       <label
         >Danh mục con<input
           id="sub"
@@ -711,6 +789,7 @@
       displayBalance();
       renderWishes();
       renderDebts();
+      renderFunds();
       $("period").textContent =
         "Tháng " + month.slice(5) + " / " + month.slice(0, 4);
       $("demo").textContent = demo ? "Thoát chế độ mẫu" : "Xem dữ liệu mẫu";
@@ -801,7 +880,8 @@
           x.day.slice(5).split("-").reverse().join("/") +
           " · " +
           x.category +
-          (x.sub ? " › " + x.sub : "");
+          (x.sub ? " › " + x.sub : "") +
+          (x.jar ? " · Hũ " + jarText(x) : "");
         btn.firstChild.append(sub);
         const b = btn.querySelector("b");
         b.className = x.kind === "Chi" ? "out" : "in";
@@ -871,6 +951,8 @@
           $(field).value = x[field];
       chips();
       $("sub").value = x?.sub || "";
+      fillSelect("jar", jarOptions());
+      $("jar").value = x?.jar || "";
       $("modal").showModal();
       $("amount").focus();
     }
@@ -880,6 +962,14 @@
       if (busy) return;
       const data = localBook().filter((x) => x.id !== editing?.id);
       if (entry) data.unshift(entry);
+      if (
+        entry?.jar &&
+        entry.kind === "Chi" &&
+        entry.day <= today() &&
+        funds(data).some((j) => j.id === entry.jar && j.left < 0) &&
+        !confirm("Khoản chi này vượt số dư hũ. Vẫn ghi chi và để hũ âm?")
+      )
+        return;
       if (!(await persist(data))) return;
       finish(entry);
     }
@@ -915,6 +1005,7 @@
         amount: +$("amount").value,
         kind: $("kind").value,
         category: $("category").value,
+        jar: $("jar").value,
         sub: $("sub").value.trim(),
         day: $("day").value,
         note: $("note").value.trim(),
@@ -925,7 +1016,7 @@
     };
     $("csv").onclick = () => {
       const lines = rows.map((x) =>
-        [x.day, x.kind, x.category, x.sub || "", x.amount, x.note]
+        [x.day, x.kind, x.category, x.sub || "", x.amount, x.note, jarText(x)]
           .map(
             (v) =>
               '"' +
@@ -940,7 +1031,7 @@
       a.href = URL.createObjectURL(
         new Blob(
           [
-            "\uFEFFNgày,Loại,Danh mục,Danh mục con,VNĐ,Ghi chú\r\n" +
+            "\uFEFFNgày,Loại,Danh mục,Danh mục con,VNĐ,Ghi chú,Hũ\r\n" +
               lines.join("\r\n"),
           ],
           { type: "text/csv;charset=utf-8" },
@@ -976,30 +1067,32 @@
           x &&
           str(x.id) &&
           x.id &&
-          (x.kind === "debt"
-            ? x.day === "" &&
-              str(x.name) &&
-              positive(x.original) &&
-              positive(x.remaining) &&
-              x.remaining <= x.original
-            : x.kind === "balance"
-              ? x.id === "balance-v1" &&
-                x.day === "" &&
-                Number.isSafeInteger(x.offset)
-              : x.kind === "wish"
-                ? x.day === "" &&
-                  str(x.item) &&
-                  positive(x.cost) &&
-                  Number.isSafeInteger(x.saved) &&
-                  x.saved >= 0 &&
-                  (!x.deadline || validDate(x.deadline)) &&
-                  (!x.link || str(x.link))
-                : ["Chi", "Thu"].includes(x.kind) &&
-                  groups[x.kind].includes(x.category) &&
-                  validDate(x.day) &&
-                  positive(x.amount) &&
-                  str(x.note) &&
-                  (!x.sub || str(x.sub)));
+          (x.kind === "jar"
+            ? x.day === "" && str(x.name) && Number.isSafeInteger(x.base)
+            : x.kind === "debt"
+              ? x.day === "" &&
+                str(x.name) &&
+                positive(x.original) &&
+                positive(x.remaining) &&
+                x.remaining <= x.original
+              : x.kind === "balance"
+                ? x.id === "balance-v1" &&
+                  x.day === "" &&
+                  Number.isSafeInteger(x.offset)
+                : x.kind === "wish"
+                  ? x.day === "" &&
+                    str(x.item) &&
+                    positive(x.cost) &&
+                    Number.isSafeInteger(x.saved) &&
+                    x.saved >= 0 &&
+                    (!x.deadline || validDate(x.deadline)) &&
+                    (!x.link || str(x.link))
+                  : ["Chi", "Thu"].includes(x.kind) &&
+                    groups[x.kind].includes(x.category) &&
+                    validDate(x.day) &&
+                    positive(x.amount) &&
+                    str(x.note) &&
+                    (!x.sub || str(x.sub)));
         if (!Array.isArray(entries) || !entries.every(valid)) throw Error();
         const seen = new Set(localBook().map((x) => x.id));
         const extra = entries.filter((x) => {
@@ -1142,13 +1235,216 @@
         $("debtList").append(card);
       }
     }
-    function switchView(wishes, debts = false) {
+    // Allocation transfers change only the jar offsets. Derive spending from the
+    // ledger so editing or deleting an entry automatically reconciles its jar.
+    function funds(book = localBook()) {
+      const jars = new Map(
+        book
+          .filter((x) => x.kind === "jar")
+          .map((x) => [x.id, { ...x, left: x.base, spent: 0 }]),
+      );
+      const date = today();
+      for (const x of book) {
+        const j = jars.get(x.jar);
+        if (!j || x.day > date) continue;
+        if (x.kind === "Thu") j.left += x.amount;
+        if (x.kind === "Chi") {
+          j.spent += x.amount;
+          j.left -= x.amount;
+        }
+      }
+      return [...jars.values()];
+    }
+    function jarText(x) {
+      return x.jar
+        ? localBook().find((j) => j.kind === "jar" && j.id === x.jar)?.name ||
+            "Không chia hũ"
+        : "";
+    }
+    function jarOptions() {
+      const list = funds();
+      return [
+        {
+          id: "",
+          name: "Chưa chia",
+          left: currentBalance() - list.reduce((s, j) => s + j.left, 0),
+        },
+        ...list,
+      ];
+    }
+    function fillSelect(id, list) {
+      $(id).replaceChildren(
+        ...list.map((j) => new Option(j.name + " · " + money(j.left), j.id)),
+      );
+    }
+    let mode, selected;
+    $("fundTab").onclick = () => switchView(false, false, true);
+    $("newJar").onclick = () => jarDialog("new");
+    $("move").onclick = () => jarDialog("move");
+    $("cancelJar").onclick = () => $("jarModal").close();
+    $("jarModal").oncancel = (e) => {
+      if (busy) e.preventDefault();
+    };
+    function jarDialog(action, j) {
+      mode = action;
+      selected = j;
+      $("jarForm").reset();
+      $("jarTitle").textContent = {
+        new: "Tạo hũ",
+        edit: "Quản lý hũ",
+        move: "Chuyển tiền",
+      }[action];
+      $("naming").hidden = $("jarName").disabled = action === "move";
+      $("moving").hidden = action !== "move";
+      $("jarName").value = j?.name || "";
+      $("dropJar").hidden = action !== "edit";
+      $("jarValue").style.display = action === "edit" ? "none" : "grid";
+      $("fundAmount").disabled = action === "edit";
+      $("fundAmount").value = action === "move" ? "" : 0;
+      $("valueText").textContent =
+        action === "move" ? "Số tiền chuyển (VNĐ)" : "Phân bổ ban đầu (VNĐ)";
+      const list = jarOptions();
+      fillSelect("fromJar", list);
+      function update() {
+        const src = list.find((x) => x.id === $("fromJar").value);
+        fillSelect(
+          "toJar",
+          list.filter((x) => x !== src),
+        );
+        const dest = j?.id || "";
+        if (dest !== src.id) $("toJar").value = dest;
+        $("fundAmount").min = action === "move" ? 1 : 0;
+        $("fundAmount").max = Math.max(0, src.left);
+        $("fundHint").textContent =
+          action === "edit"
+            ? "Xóa hũ sẽ trả tiền về phần chưa chia và giữ các giao dịch."
+            : "Có thể chuyển " + money(Math.max(0, src.left));
+      }
+      $("fromJar").onchange = update;
+      update();
+      $("jarModal").showModal();
+    }
+    async function commitJars(next) {
+      if (!busy && (await persist(next))) {
+        $("jarModal").close();
+        render();
+      }
+    }
+    $("dropJar").onclick = () => {
+      if (mode !== "edit" || !confirm("Xóa hũ và giữ lại các giao dịch?"))
+        return;
+      commitJars(
+        localBook()
+          .filter((x) => x.id !== selected.id)
+          .map((x) => (x.jar === selected.id ? { ...x, jar: "" } : x)),
+      );
+    };
+    $("jarForm").onsubmit = (e) => {
+      e.preventDefault();
+      const next = localBook().slice(),
+        value = +$("fundAmount").value;
+      if (mode === "move") {
+        const from = $("fromJar").value,
+          to = $("toJar").value;
+        if (from === to || value > jarOptions().find((j) => j.id === from).left)
+          return alert("Kiểm tra số tiền và hũ nguồn.");
+        return commitJars(
+          next.map((j) =>
+            j.kind === "jar"
+              ? {
+                  ...j,
+                  base:
+                    j.base + (j.id === from ? -value : j.id === to ? value : 0),
+                }
+              : j,
+          ),
+        );
+      }
+      const name = $("jarName").value.trim();
+      if (
+        [
+          "Chưa chia",
+          ...funds()
+            .filter((j) => j.id !== selected?.id)
+            .map((j) => j.name),
+        ].some((n) => n.toLowerCase() === name.toLowerCase())
+      )
+        return alert("Tên hũ đã được dùng.");
+      if (mode === "edit")
+        return commitJars(
+          next.map((x) => (x.id === selected.id ? { ...x, name } : x)),
+        );
+      next.push({
+        id: crypto.randomUUID(),
+        day: "",
+        kind: "jar",
+        name,
+        base: value,
+      });
+      return commitJars(next);
+    };
+    function renderFunds() {
+      const [free, ...list] = jarOptions();
+      const pending = owner && !ready && !demo;
+      $("newJar").disabled = busy || pending;
+      $("move").disabled = busy || pending || !list.length;
+      $("jars").inert = $("jarForm").inert = busy;
+      $("free").textContent = pending ? "—" : money(free.left);
+      $("allocated").textContent = pending
+        ? "Đang chờ dữ liệu"
+        : "Trong các hũ " +
+          money(currentBalance() - free.left) +
+          " · Tổng số dư " +
+          money(currentBalance());
+      $("jarInfo").textContent =
+        free.left < 0
+          ? "Phần chưa chia đang âm. Bạn có thể chuyển tiền từ hũ về để bù."
+          : list.length
+            ? "Số tiền trong hũ được giữ qua các tháng. Giao dịch không chọn hũ tính vào phần chưa chia."
+            : "Tạo hũ đầu tiên để chia tiền ăn uống, đi lại hoặc tiết kiệm.";
+      $("strip").replaceChildren();
+      $("jars").replaceChildren();
+      const total = list.reduce(
+        (s, j) => s + Math.max(0, j.left),
+        Math.max(0, free.left),
+      );
+      list.forEach((j, i) => {
+        const color = colors[i % colors.length];
+        const bar = document.createElement("span");
+        bar.style.background = color;
+        bar.style.width = (100 * Math.max(0, j.left)) / (total || 1) + "%";
+        $("strip").append(bar);
+        const card = document.createElement("section");
+        card.style.borderTop = "3px solid " + color;
+        card.style.overflowWrap = "anywhere";
+        card.innerHTML =
+          '<div class="row"><h2></h2><button>Quản lý</button></div><strong></strong><p></p><div class="row"><button>Chuyển vào</button><button class="primary">Ghi chi</button></div>';
+        card.querySelector("h2").textContent = j.name;
+        const left = card.querySelector("strong");
+        left.textContent = money(j.left);
+        left.style.color = j.left < 0 ? "#ffa998" : color;
+        card.querySelector("p").textContent =
+          "Đã chi từ hũ · " + money(j.spent);
+        const [edit, move, spend] = card.querySelectorAll("button");
+        edit.onclick = () => jarDialog("edit", j);
+        move.onclick = () => jarDialog("move", j);
+        spend.onclick = () => {
+          openForm();
+          $("jar").value = j.id;
+          $("day").value = today();
+        };
+        $("jars").append(card);
+      });
+    }
+    function switchView(wishes, debts = false, jars = false) {
+      $("funds").hidden = !jars;
+      $("fundTab").classList.toggle("primary", jars);
       $("debts").hidden = !debts;
       $("debtTab").classList.toggle("primary", debts);
 
-      $("ledger").hidden = wishes || debts;
+      $("ledger").hidden = wishes || debts || jars;
       $("wishes").hidden = !wishes;
-      $("ledgerTab").classList.toggle("primary", !wishes && !debts);
+      $("ledgerTab").classList.toggle("primary", !wishes && !debts && !jars);
       $("wishTab").classList.toggle("primary", wishes);
     }
     $("ledgerTab").onclick = () => switchView(false);
@@ -1292,6 +1588,7 @@
       $("balanceModal").close();
       $("debtModal").close();
       $("debtMessage").textContent = "";
+      $("jarModal").close();
       busy = ready = demo = false;
       revision = null;
       cloud = [];
@@ -1327,7 +1624,8 @@
           $("modal").open ||
           $("wishModal").open ||
           $("balanceModal").open ||
-          $("debtModal").open
+          $("debtModal").open ||
+          $("jarModal").open
         )
           alert("Chưa xác nhận lưu. " + $("sync").textContent);
         return false;
@@ -1346,7 +1644,8 @@
         $("modal").open ||
         $("wishModal").open ||
         $("balanceModal").open ||
-        $("debtModal").open
+        $("debtModal").open ||
+        $("jarModal").open
       )
         return;
       return operation(() =>
