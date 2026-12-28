@@ -360,6 +360,75 @@
         gap: 8px;
       }
     }
+
+    #moodPanel {
+      margin: 16px 0;
+      background:
+        radial-gradient(circle at 5% 0%, #1b4237, transparent 40%), #0d211d;
+    }
+    .compan {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .compan svg,
+    #moodTitle {
+      color: var(--tone);
+    }
+    .compan div {
+      flex: 1;
+      min-width: 155px;
+    }
+    .compan small {
+      font-size: 12px;
+      letter-spacing: 1px;
+    }
+    #moodTitle {
+      margin: 3px 0;
+    }
+    #collection summary {
+      border-bottom: none;
+      border-top: 1px solid var(--edge);
+      margin-top: 14px;
+      padding-bottom: 0;
+    }
+    #badges {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+    #badges div {
+      display: grid;
+      gap: 8px;
+      background: #0a1b18;
+      border: 1px solid var(--edge);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    #badges small {
+      font: 14px/1.45 system-ui;
+    }
+    #badges span {
+      font-size: 13px;
+      align-self: end;
+    }
+    #badges .unlocked {
+      color: var(--mint);
+      border-color: #317760;
+    }
+    .locked {
+      color: #a1b9b4;
+    }
+    @media (max-width: 540px) {
+      .compan button {
+        width: 100%;
+      }
+      .compan svg {
+        width: 62px;
+      }
+    }
   </style>
   <header>
     <a href="/">◈ MAMMON</a><button id="demo">Xem dữ liệu mẫu</button>
@@ -394,6 +463,70 @@
       </div>
       <button id="setBalance">Nhập số dư</button>
     </section>
+    <section id="moodPanel">
+      <div class="compan">
+        <svg viewBox="0 0 108 104" width="88" aria-hidden="true">
+          <ellipse cx="54" cy="96" rx="32" ry="5" fill="#061b15" />
+          <path
+            fill="#ffd57c"
+            d="M20 46Q4 31 15 9Q18 27 40 30 M88 46Q104 31 93 9Q90 27 68 30"
+          />
+          <path
+            fill="currentColor"
+            d="M14 58Q10 18 54 22Q98 18 94 58L105 49Q108 70 89 74Q79 92 54 92Q29 92 19 74Q0 70 3 49Z"
+          />
+          <path fill="#071b19" d="M54 27l6 7-6 6-6-6Z" />
+          <g
+            id="face"
+            fill="none"
+            stroke="#071b19"
+            stroke-width="4"
+            stroke-linecap="round"
+          ></g>
+        </svg>
+        <div>
+          <small>MAMMON MOOD · THÁNG NÀY</small>
+          <h2 id="moodTitle"></h2>
+          <div id="moodText"></div>
+        </div>
+        <button id="planBtn">Đặt mục tiêu</button>
+      </div>
+      <details id="collection">
+        <summary id="awardCount"></summary>
+        <div id="badges"></div>
+        <button id="noSpend">Xác nhận hôm qua không chi tiền</button>
+      </details>
+    </section>
+    <dialog id="planModal">
+      <form id="planForm">
+        <h2>Mục tiêu hằng tháng</h2>
+        <p>Áp dụng mỗi tháng. Để trống để tắt từng mục.</p>
+        <label
+          >Hạn mức chi (VNĐ)<input
+            id="limit"
+            type="number"
+            min="1"
+            max="999999999999"
+            inputmode="numeric"
+        /></label>
+        <label
+          >Tiết kiệm mong muốn (VNĐ)<input
+            id="target"
+            type="number"
+            min="1"
+            max="999999999999"
+            inputmode="numeric"
+        /></label>
+        <p>
+          Tiết kiệm = tổng thu − tổng chi từ đầu tháng đến hôm nay. Mammon nhắc
+          khi bạn dùng 80% hạn mức.
+        </p>
+        <div class="row">
+          <button type="button" id="closePlan">Hủy</button
+          ><button class="primary">Lưu mục tiêu</button>
+        </div>
+      </form>
+    </dialog>
     <div class="overview">
       <button data-tab="wishTab" style="--accent: #cdb5ff">
         <b>Wishlist</b><strong id="wishTotal"></strong
@@ -717,6 +850,7 @@
     integrity="sha384-gR+nPwX1PwdgknfqcTGf0tHzK6EMViTnsFoV4WNsEHSjlrbmXQRotyhvmrj/BYHn"
     crossorigin="anonymous"
   ></script>
+  <script src="mood.js"></script>
   <script>
     const db = window.supabase?.createClient(
       "https://mttyhhcxjeplzmfvwpyd.supabase.co",
@@ -876,13 +1010,141 @@
         render();
       }
     };
-    setInterval(displayBalance, 60000);
+    const faces = {
+      neutral: [
+        "Bình thường",
+        "#ffd478",
+        '<path d="M35 52v7m38-7v7M45 73h18"/>',
+      ],
+      cool: [
+        "Hài lòng",
+        "#64fabb",
+        '<path fill="#071b19" d="M22 49h26q-2 24-22 12ZM60 49h26l-4 12q-20 12-22-12Z"/><path d="M48 52h12M45 71q9 9 18 0"/><path stroke="white" stroke-width="2" d="M31 56l4-4m34 4 4-4"/>',
+      ],
+      angel: [
+        "Thiên thần",
+        "#aee7ff",
+        '<ellipse cx="54" cy="12" rx="24" ry="7" stroke="#ffe498"/><path d="M27 56q8-14 16 0M65 56q8-14 16 0M42 68q12 19 24 0"/>',
+      ],
+      devil: [
+        "Tham lam",
+        "#ff927d",
+        '<path d="M25 46l18 9m22 0 18-9M35 55v5m38-5v5M36 67q20 22 36 0Z" fill="#071b19"/><path stroke="white" d="M46 70l3 5m13-5-3 5"/>',
+      ],
+      skull: [
+        "Phá sản",
+        "#d9d6ec",
+        '<path d="M28 47l14 14m0-14L28 61m38-14 14 14m0-14L66 61M44 72h20m-15-4v8m10-8v8"/>',
+      ],
+    };
+    function drawMood() {
+      const loading = owner && !demo && !ready;
+      const { state, earned, plan, spent, surplus, canConfirm } = evaluateMood(
+        localBook(),
+        today(),
+        currentBalance(),
+      );
+      const [title, color, face] = faces[state];
+      $("moodPanel").style.setProperty("--tone", color);
+      $("face").innerHTML = face;
+      $("moodTitle").textContent = loading ? "Đang chờ dữ liệu" : title;
+      const info = {
+        skull: "Số dư đang âm " + money(-currentBalance()),
+        devil: "Vượt hạn mức " + money(spent - plan.limit),
+        angel: "Đã tiết kiệm " + money(surplus),
+        cool: "Còn có thể chi " + money(plan.limit - spent),
+        neutral: plan.limit
+          ? "Đã chi " + money(spent) + " / " + money(plan.limit)
+          : plan.target
+            ? "Còn thiếu " + money(plan.target - surplus) + " để đạt mục tiêu"
+            : "Đặt hạn mức chi và mục tiêu tiết kiệm để bắt đầu.",
+      };
+      $("moodText").textContent = loading ? "" : info[state];
+      $("planBtn").disabled = $("noSpend").disabled = loading || busy;
+      $("planForm").inert = busy;
+      $("planBtn").textContent =
+        plan.limit || plan.target ? "Sửa mục tiêu" : "Đặt mục tiêu";
+      $("awardCount").textContent =
+        "Thành tựu · " + (loading ? "—" : earned.size) + " / 6";
+      $("noSpend").hidden = !canConfirm || loading;
+      $("badges").replaceChildren();
+      for (const [code, [icon, name, description]] of Object.entries(medals)) {
+        const tile = document.createElement("div");
+        tile.className = earned.has(code) ? "unlocked" : "locked";
+        tile.innerHTML =
+          "<b>" +
+          icon +
+          " " +
+          name +
+          "</b><small>" +
+          description +
+          "</small><span>" +
+          (earned.has(code) ? "✓ Đã mở khóa" : "Chưa đạt") +
+          "</span>";
+        $("badges").append(tile);
+      }
+    }
+    $("planBtn").onclick = () => {
+      const plan = localBook().find((x) => x.kind === "plan");
+      $("limit").value = plan?.limit || "";
+      $("target").value = plan?.target || "";
+      $("planModal").showModal();
+    };
+    $("closePlan").onclick = () => $("planModal").close();
+    $("planModal").oncancel = (e) => {
+      if (busy) e.preventDefault();
+    };
+    $("planForm").onsubmit = async (e) => {
+      e.preventDefault();
+      if (busy) return;
+      const next = localBook().filter((x) => x.kind !== "plan");
+      next.push({
+        kind: "plan",
+        id: "plan-v1",
+        day: "",
+        limit: +$("limit").value,
+        target: +$("target").value,
+      });
+      if (await persist(next)) {
+        $("planModal").close();
+        render();
+      }
+    };
+    $("noSpend").onclick = async () => {
+      const { canConfirm, yesterday } = evaluateMood(
+        localBook(),
+        today(),
+        currentBalance(),
+      );
+      if (
+        busy ||
+        !canConfirm ||
+        !confirm(
+          "Xác nhận bạn không chi tiền ngày " +
+            yesterday.split("-").reverse().join("/") +
+            "?",
+        )
+      )
+        return;
+      if (
+        await persist([
+          ...localBook(),
+          { kind: "badge", day: "", id: "badge-day", code: "day" },
+        ])
+      )
+        render();
+    };
+    setInterval(() => {
+      displayBalance();
+      drawMood();
+    }, 60000);
     function render() {
       controls();
       displayBalance();
       renderWishes();
       renderDebts();
       renderFunds();
+      drawMood();
       $("period").textContent =
         "Tháng " + month.slice(5) + " / " + month.slice(0, 4);
       $("demo").textContent = demo ? "Thoát chế độ mẫu" : "Xem dữ liệu mẫu";
@@ -1080,6 +1342,7 @@
       finish(entry);
     }
     async function persist(data) {
+      preserveBadges(data, localBook(), today());
       if (demo) samples = data;
       else if (owner) {
         if (!(await write(data))) return;
@@ -1173,32 +1436,42 @@
           x &&
           str(x.id) &&
           x.id &&
-          (x.kind === "jar"
-            ? x.day === "" && str(x.name) && Number.isSafeInteger(x.base)
-            : x.kind === "debt"
-              ? x.day === "" &&
-                str(x.name) &&
-                positive(x.original) &&
-                positive(x.remaining) &&
-                x.remaining <= x.original
-              : x.kind === "balance"
-                ? x.id === "balance-v1" &&
-                  x.day === "" &&
-                  Number.isSafeInteger(x.offset)
-                : x.kind === "wish"
+          (x.kind === "badge"
+            ? Object.hasOwn(medals, x.code) &&
+              x.id === "badge-" + x.code &&
+              x.day === ""
+            : x.kind === "plan"
+              ? x.id === "plan-v1" &&
+                x.day === "" &&
+                [x.limit, x.target].every(
+                  (n) => Number.isSafeInteger(n) && n >= 0,
+                )
+              : x.kind === "jar"
+                ? x.day === "" && str(x.name) && Number.isSafeInteger(x.base)
+                : x.kind === "debt"
                   ? x.day === "" &&
-                    str(x.item) &&
-                    positive(x.cost) &&
-                    Number.isSafeInteger(x.saved) &&
-                    x.saved >= 0 &&
-                    (!x.deadline || validDate(x.deadline)) &&
-                    (!x.link || str(x.link))
-                  : ["Chi", "Thu"].includes(x.kind) &&
-                    groups[x.kind].includes(x.category) &&
-                    validDate(x.day) &&
-                    positive(x.amount) &&
-                    str(x.note) &&
-                    (!x.sub || str(x.sub)));
+                    str(x.name) &&
+                    positive(x.original) &&
+                    positive(x.remaining) &&
+                    x.remaining <= x.original
+                  : x.kind === "balance"
+                    ? x.id === "balance-v1" &&
+                      x.day === "" &&
+                      Number.isSafeInteger(x.offset)
+                    : x.kind === "wish"
+                      ? x.day === "" &&
+                        str(x.item) &&
+                        positive(x.cost) &&
+                        Number.isSafeInteger(x.saved) &&
+                        x.saved >= 0 &&
+                        (!x.deadline || validDate(x.deadline)) &&
+                        (!x.link || str(x.link))
+                      : ["Chi", "Thu"].includes(x.kind) &&
+                        groups[x.kind].includes(x.category) &&
+                        validDate(x.day) &&
+                        positive(x.amount) &&
+                        str(x.note) &&
+                        (!x.sub || str(x.sub)));
         if (!Array.isArray(entries) || !entries.every(valid)) throw Error();
         const seen = new Set(localBook().map((x) => x.id));
         const extra = entries.filter((x) => {
@@ -1277,6 +1550,8 @@
         const remaining = d.remaining - amount;
         if (remaining < 0) return;
         if (remaining) next.unshift({ ...d, remaining });
+        else if (!next.some((x) => x.id === "badge-debt"))
+          next.push({ kind: "badge", day: "", code: "debt", id: "badge-debt" });
         message =
           d.name +
           " · " +
@@ -1709,6 +1984,7 @@
       $("debtModal").close();
       $("debtMessage").textContent = "";
       $("jarModal").close();
+      $("planModal").close();
       busy = ready = demo = false;
       revision = null;
       cloud = [];
@@ -1745,7 +2021,8 @@
           $("wishModal").open ||
           $("balanceModal").open ||
           $("debtModal").open ||
-          $("jarModal").open
+          $("jarModal").open ||
+          $("planModal").open
         )
           alert("Chưa xác nhận lưu. " + $("sync").textContent);
         return false;
@@ -1765,7 +2042,8 @@
         $("wishModal").open ||
         $("balanceModal").open ||
         $("debtModal").open ||
-        $("jarModal").open
+        $("jarModal").open ||
+        $("planModal").open
       )
         return;
       return operation(() =>
