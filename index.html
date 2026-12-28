@@ -429,8 +429,8 @@
       .compan svg {
         width: 62px;
       }
-    }
-  </style>
+    }</style
+  ><link rel="stylesheet" href="finance.css" />
   <header>
     <a href="/">◈ MAMMON</a><button id="demo">Xem dữ liệu mẫu</button>
     <button id="auth">Đăng nhập Google</button>
@@ -446,7 +446,7 @@
   <nav style="justify-content: flex-start">
     <button class="primary" id="ledgerTab">Thu chi</button
     ><button id="wishTab">♡ Wishlist</button><button id="fundTab">Quỹ</button
-    ><button id="debtTab">Nợ</button>
+    ><button id="debtTab">Nợ</button><button id="reportsTab">Báo cáo</button>
   </nav>
   <div id="ledger">
     <div class="row">
@@ -685,27 +685,107 @@
       </div>
     </form>
   </dialog>
+  <div hidden id="reports">
+    <div class="row">
+      <h1>Báo cáo</h1>
+      <div class="row">
+        <button id="backMonth" aria-label="Tháng trước">‹</button
+        ><b id="reportMonth"></b
+        ><button id="forwardMonth" aria-label="Tháng sau">›</button>
+      </div>
+    </div>
+    <p id="reportNote"></p>
+    <div class="metrics" id="metrics"></div>
+    <div class="panels">
+      <section>
+        <h2>Lịch thu chi</h2>
+        <p>
+          <span class="in">+ Tiền vào</span> ·
+          <span class="out">− Tiền ra</span> · Chọn ngày để xem
+        </p>
+        <div id="calendar"></div>
+      </section>
+      <section>
+        <h2 id="selectedDate"></h2>
+        <div id="dayItems"></div>
+        <hr />
+        <h2>5 khoản chi lớn nhất tháng</h2>
+        <div id="biggest"></div>
+      </section>
+      <section>
+        <h2>Số dư cuối ngày</h2>
+        <p>Ước tính từ số dư hiện tại và các giao dịch đã ghi.</p>
+        <div id="lineChart"></div>
+        <small id="range"></small>
+      </section>
+      <section>
+        <h2>Thu chi 12 tháng</h2>
+        <p>
+          <span class="in">Thu</span> · <span class="out">Chi</span> · Chọn cột
+          để xem số liệu
+        </p>
+        <div id="bars"></div>
+        <p id="barInfo"></p>
+      </section>
+    </div>
+    <section>
+      <h2>Mức chi theo ngày</h2>
+      <p id="heatRange"></p>
+      <div id="heatScroll"><div id="heat"></div></div>
+      <p id="heatInfo"></p>
+    </section>
+  </div>
   <div hidden id="debts">
     <div class="row">
-      <h1>Nợ phải trả</h1>
+      <h1>Công nợ</h1>
       <button class="primary" id="newDebt">＋ Thêm khoản nợ</button>
     </div>
-    <section class="goal">
-      <small>TỔNG CÒN NỢ</small><strong id="owed"></strong>
-      <p id="debtCount"></p>
+    <section class="goal row">
+      <div>Tôi đang nợ<strong id="owed" style="color: #ffa998"></strong></div>
+      <div>Người khác nợ tôi<strong id="receivable"></strong></div>
     </section>
+    <nav>
+      <button id="borrow">Tôi đang nợ</button
+      ><button id="lend">Người khác nợ tôi</button>
+    </nav>
+    <p id="debtCount"></p>
     <p role="status" class="in" id="debtMessage"></p>
     <div id="debtList"></div>
+    <details id="closed">
+      <summary id="closedTitle"></summary>
+      <div id="archive"></div>
+    </details>
     <dialog id="debtModal">
       <form id="debtForm">
         <h2 id="debtTitle"></h2>
         <label id="debtLabel"
-          >Tên khoản nợ hoặc người cho vay<input
+          >Tên người hoặc khoản vay<input
             id="debtName"
             maxlength="80"
             required
             pattern=".*\S.*"
         /></label>
+        <fieldset id="loanFields" style="border: 0; padding: 0; min-width: 0">
+          <label
+            >Ngày vay<input
+              required
+              type="date"
+              id="loanDate"
+              min="1900-01-01" /></label
+          ><label>Hạn trả (tùy chọn)<input type="date" id="dueDate" /></label
+          ><label
+            >Lãi suất %/năm (tùy chọn)<input
+              type="number"
+              id="rate"
+              min="0"
+              max="1000"
+              step="0.01"
+              placeholder="0" /></label
+          ><small
+            >Lãi đơn trên dư gốc theo ngày, chia 365, làm tròn đến đồng mỗi lần
+            thanh toán. Trừ lãi trước, rồi trừ gốc.</small
+          >
+        </fieldset>
         <p id="prior"></p>
         <label
           ><span id="valueTitle"></span
@@ -721,10 +801,12 @@
           <button type="button" id="full">Trả hết</button>
           <p id="afterPay" aria-live="polite"></p>
           <label style="display: flex; align-items: center"
-            ><input type="checkbox" id="post" />Ghi chi hôm nay và trừ số
-            dư</label
+            ><input type="checkbox" id="post" /><span id="postLabel"></span
+          ></label>
+          <small
+            >Bỏ chọn nếu đã ghi sổ. Ghi sổ tính toàn bộ gốc và lãi vào thu hoặc
+            chi hôm nay.</small
           >
-          <small>Bỏ chọn nếu bạn đã ghi khoản chi này.</small>
         </div>
         <hr />
         <div class="row">
@@ -851,6 +933,7 @@
     integrity="sha384-gR+nPwX1PwdgknfqcTGf0tHzK6EMViTnsFoV4WNsEHSjlrbmXQRotyhvmrj/BYHn"
     crossorigin="anonymous"
   ></script>
+  <script src="finance.js"></script>
   <script src="mood.js"></script>
   <script>
     const db = window.supabase?.createClient(
@@ -1144,6 +1227,7 @@
       displayBalance();
       renderWishes();
       renderDebts();
+      drawReport();
       renderFunds();
       drawMood();
       $("period").textContent =
@@ -1453,7 +1537,26 @@
                   ? x.day === "" &&
                     str(x.name) &&
                     positive(x.original) &&
-                    positive(x.remaining) &&
+                    (positive(x.remaining) || x.remaining === 0) &&
+                    (!x.start || validDate(x.start)) &&
+                    (!x.due || validDate(x.due)) &&
+                    (x.rate == null ||
+                      (Number.isFinite(x.rate) &&
+                        x.rate >= 0 &&
+                        x.rate <= 1000)) &&
+                    (x.interest == null ||
+                      (Number.isSafeInteger(x.interest) && x.interest >= 0)) &&
+                    (x.payments == null ||
+                      (Array.isArray(x.payments) &&
+                        x.payments.every(
+                          (p) =>
+                            p &&
+                            validDate(p.date) &&
+                            positive(p.amount) &&
+                            Number.isSafeInteger(p.fee) &&
+                            Number.isSafeInteger(p.principal) &&
+                            p.principal + p.fee === p.amount,
+                        ))) &&
                     x.remaining <= x.original
                   : x.kind === "balance"
                     ? x.id === "balance-v1" &&
@@ -1499,132 +1602,449 @@
       }
     };
     let currentWish;
-    let paying = null;
+    const fmtDate = (d) => d.split("-").reverse().join("/");
+    const isoDay = (t) => new Date(t).toISOString().slice(0, 10);
+    const compact = (n) =>
+      new Intl.NumberFormat("en", {
+        notation: "compact",
+        maximumFractionDigits: 1,
+      }).format(n);
+    function detail(root, name, value, style = "") {
+      const row = document.createElement("div");
+      row.className = "detailLine";
+      row.innerHTML = "<span></span><b></b>";
+      row.firstChild.textContent = name;
+      row.lastChild.textContent = value;
+      row.lastChild.className = style;
+      root.append(row);
+    }
+    let selectedDate = "";
+    $("reportsTab").onclick = () => switchView(false, false, false, true);
+    $("backMonth").onclick = () => changeMonth(-1);
+    $("forwardMonth").onclick = () => changeMonth(1);
+    function drawReport() {
+      if ($("reports").hidden) return;
+      const now = today();
+      const { entries, daily, series, start, opening, days, elapsed } = monthly(
+        localBook(),
+        month,
+        now,
+      );
+      const current = series.at(-1),
+        prior = series.at(-2);
+      $("reportMonth").textContent = month.split("-").reverse().join("/");
+      $("reportNote").textContent =
+        owner && !ready && !demo
+          ? "Chưa tải được dữ liệu."
+          : "Theo giao dịch đã ghi đến " +
+            fmtDate(now) +
+            ". So sánh với cả tháng " +
+            prior.month.split("-").reverse().join("/") +
+            ".";
+      $("metrics").replaceChildren();
+      function metric(title, value, caption) {
+        const card = document.createElement("section");
+        card.innerHTML = "<small></small><strong></strong><small></small>";
+        card.children[0].textContent = title;
+        card.children[1].textContent = value;
+        card.children[2].textContent = caption;
+        $("metrics").append(card);
+      }
+      for (const key of ["Thu", "Chi"]) {
+        const diff = current[key] - prior[key];
+        metric(
+          "Tổng " + key.toLowerCase(),
+          money(current[key]),
+          (diff > 0 ? "+" : "") + money(diff) + " so với tháng trước",
+        );
+      }
+      const rate = (x) =>
+        x.Thu
+          ? ((1 - x.Chi / x.Thu) * 100).toLocaleString("vi-VN", {
+              maximumFractionDigits: 1,
+            }) + "%"
+          : "—";
+      metric(
+        "Chi mỗi ngày",
+        elapsed ? money(Math.round(current.Chi / elapsed)) : "—",
+        elapsed + " ngày đã qua",
+      );
+      metric("Tỷ lệ tiết kiệm", rate(current), "Tháng trước " + rate(prior));
+      const calendar = $("calendar");
+      calendar.innerHTML = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"]
+        .map((x) => "<small>" + x + "</small>")
+        .join("");
+      function transactions(root, items, dates = false) {
+        root.replaceChildren();
+        if (!items.length) root.textContent = "Chưa có giao dịch.";
+        for (const x of items)
+          detail(
+            root,
+            (dates ? fmtDate(x.day).slice(0, 5) + " · " : "") +
+              (x.note || x.category),
+            (x.kind === "Thu" ? "+" : "−") + money(x.amount),
+            x.kind === "Thu" ? "in" : "out",
+          );
+      }
+      function select(d) {
+        selectedDate = d;
+        $("selectedDate").textContent = "Ngày " + fmtDate(d);
+        transactions(
+          $("dayItems"),
+          entries.filter((x) => x.day === d),
+        );
+        calendar
+          .querySelectorAll("button")
+          .forEach((b) => b.setAttribute("aria-pressed", b.dataset.date === d));
+      }
+      const balances = [];
+      let running = opening;
+      for (let i = 0; i < days; i++) {
+        const d = isoDay(start + i * dayMs);
+        const { Thu, Chi } = daily.get(d) || { Thu: 0, Chi: 0 };
+        const b = document.createElement("button");
+        b.dataset.date = d;
+        if (!i)
+          b.style.gridColumnStart = ((new Date(start).getUTCDay() + 6) % 7) + 1;
+        b.innerHTML =
+          i +
+          1 +
+          (Thu ? '<span class="in">+' + compact(Thu) + "</span>" : "") +
+          (Chi ? '<span class="out">−' + compact(Chi) + "</span>" : "");
+        b.title = fmtDate(d) + " · Thu " + money(Thu) + " · Chi " + money(Chi);
+        b.onclick = () => select(d);
+        calendar.append(b);
+        running += Thu - Chi;
+        if (i < elapsed) balances.push(running);
+      }
+      select(
+        selectedDate.startsWith(month)
+          ? selectedDate
+          : now.startsWith(month)
+            ? now
+            : month + "-01",
+      );
+      transactions(
+        $("biggest"),
+        entries
+          .filter((x) => x.kind === "Chi" && x.day.startsWith(month))
+          .sort((a, b) => b.amount - a.amount)
+          .slice(0, 5),
+        true,
+      );
+      const points = [opening, ...balances],
+        low = Math.min(...points),
+        high = Math.max(...points);
+      const xy = points.map((v, i) => [
+        10 + (380 * i) / (elapsed || 1),
+        high === low ? 80 : 145 - (130 * (v - low)) / (high - low || 1),
+      ]);
+      $("lineChart").innerHTML = elapsed
+        ? '<svg viewBox="0 0 400 172" role="img" aria-label="Số dư theo ngày"><path fill="#64fabb14" d="M10 150 L' +
+          xy.join(" ") +
+          ' L390 150Z"/><polyline fill="none" stroke="#64fabb" stroke-width="3" points="' +
+          xy.join(" ") +
+          '"/>' +
+          xy
+            .map(
+              ([x, y], i) =>
+                '<circle cx="' +
+                x +
+                '" cy="' +
+                y +
+                '" r="3" fill="#64fabb"><title>' +
+                (i ? "Ngày " + i : "Đầu tháng") +
+                " · " +
+                money(points[i]) +
+                "</title></circle>",
+            )
+            .join("") +
+          '<g fill="#abc6be" font-size="12"><text x="8" y="168">Đầu tháng</text><text x="390" y="168" text-anchor="end">Ngày ' +
+          elapsed +
+          "</text></g></svg>"
+        : "Tháng chưa bắt đầu.";
+      $("range").textContent = elapsed
+        ? "Thấp nhất " + money(low) + " · Cao nhất " + money(high)
+        : "";
+      const peak = Math.max(1, ...series.flatMap((x) => [x.Thu, x.Chi]));
+      $("bars").replaceChildren();
+      for (const x of series) {
+        const b = document.createElement("button");
+        b.innerHTML =
+          '<span><em style="background:var(--mint);height:' +
+          (100 * x.Thu) / peak +
+          '%"></em><em style="background:#ffa998;height:' +
+          (100 * x.Chi) / peak +
+          '%"></em></span>' +
+          x.month.slice(-2);
+        b.title =
+          x.month +
+          " · Thu " +
+          money(x.Thu) +
+          " · Chi " +
+          money(x.Chi) +
+          " · Tiết kiệm " +
+          rate(x);
+        b.onclick = () => {
+          $("barInfo").textContent = b.title;
+          for (const a of $("bars").children)
+            a.setAttribute("aria-pressed", a === b);
+        };
+        $("bars").append(b);
+        if (x === current) b.click();
+      }
+      const end = start + ((elapsed || days) - 1) * dayMs;
+      const begin = end - (364 + ((new Date(end).getUTCDay() + 6) % 7)) * dayMs;
+      const heat = $("heat");
+      heat.replaceChildren();
+      let max = 0;
+      for (let t = begin; t <= end; t += dayMs)
+        max = Math.max(max, daily.get(isoDay(t))?.Chi || 0);
+      $("heatRange").textContent =
+        fmtDate(isoDay(begin)) +
+        " – " +
+        fmtDate(isoDay(end)) +
+        " · Màu càng sáng, chi càng nhiều.";
+      for (let t = begin; t <= end; t += dayMs) {
+        const date = isoDay(t),
+          v = daily.get(date)?.Chi || 0;
+        const cell = document.createElement("button");
+        cell.style.background = [
+          "#203931",
+          "#215942",
+          "#27835d",
+          "#36bc82",
+          "#78ffc1",
+        ][Math.ceil((4 * v) / (max || 1))];
+        cell.title = fmtDate(date) + " · Chi " + money(v);
+        cell.setAttribute("aria-label", cell.title);
+        cell.onclick = () => {
+          $("heatInfo").textContent = cell.title;
+        };
+        heat.append(cell);
+      }
+      $("heatInfo").textContent =
+        "Chọn ô để xem số tiền · Mức cao nhất " + money(max);
+      $("heatScroll").scrollLeft = heat.scrollWidth;
+    }
+    let paying = null,
+      lent = false;
     $("debtTab").onclick = () => switchView(false, true);
+    $("borrow").onclick = () => {
+      lent = false;
+      renderDebts();
+    };
+    $("lend").onclick = () => {
+      lent = true;
+      renderDebts();
+    };
     $("newDebt").onclick = () => debtEditor(null);
     $("dismissDebt").onclick = () => $("debtModal").close();
     $("debtModal").oncancel = (e) => {
       if (busy) e.preventDefault();
     };
+    $("loanDate").onchange = () => ($("dueDate").min = $("loanDate").value);
     function debtEditor(d) {
       paying = d;
       $("debtForm").reset();
-      $("debtMessage").textContent = "";
-      $("debtTitle").textContent = d ? "Trả nợ · " + d.name : "Thêm khoản nợ";
+      $("debtTitle").textContent = d
+        ? (lent ? "Thu nợ · " : "Trả nợ · ") + d.name
+        : lent
+          ? "Thêm khoản cho vay"
+          : "Thêm khoản nợ";
       $("debtLabel").style.display = d ? "none" : "grid";
-      $("debtName").disabled = !!d;
+      $("debtName").disabled = $("loanFields").disabled = !!d;
+      $("loanFields").hidden = !!d;
+      $("loanDate").max = $("loanDate").value = today();
+      $("loanDate").onchange();
       $("options").hidden = !d;
       $("prior").textContent = d
-        ? "Đang nợ " + money(d.remaining)
-        : "Theo dõi riêng, không thay đổi số dư.";
+        ? "Còn " + money(payable(d, today()).total)
+        : "Theo dõi riêng. Số dư không thay đổi khi tạo khoản vay.";
       $("valueTitle").textContent = d
-        ? "Số tiền đã trả lần này (VNĐ)"
-        : "Số tiền còn nợ (VNĐ)";
-      $("payment").max = d ? d.remaining : 999999999999;
+        ? lent
+          ? "Đã nhận lần này (VNĐ)"
+          : "Đã trả lần này (VNĐ)"
+        : "Tiền gốc (VNĐ)";
+      $("payment").max = d ? payable(d, today()).total : 999999999999;
       $("afterPay").textContent = "";
-      $("commitDebt").textContent = d ? "Xác nhận trả" : "Thêm khoản nợ";
+      $("full").textContent = lent ? "Thu hết" : "Trả hết";
+      $("postLabel").textContent = lent
+        ? "Ghi thu và cộng số dư"
+        : "Ghi chi và trừ số dư";
+      $("commitDebt").textContent = d ? "Xác nhận" : "Lưu";
       $("debtModal").showModal();
       $(d ? "payment" : "debtName").focus();
     }
     $("payment").oninput = () => {
       if (!paying) return;
-      const left = paying.remaining - Number($("payment").value);
+      const { interest, total } = payable(paying, today()),
+        v = +$("payment").value;
       $("afterPay").textContent =
-        left < 0
-          ? "Số tiền vượt quá khoản nợ"
-          : left
-            ? "Sau khi trả còn " + money(left)
-            : "Trả xong sẽ xóa khoản nợ khỏi danh sách.";
+        v > total
+          ? "Vượt số tiền còn nợ"
+          : v > 0
+            ? "Gốc " +
+              money(Math.max(0, v - interest)) +
+              " · Lãi " +
+              money(Math.min(v, interest)) +
+              " · Còn " +
+              money(total - v)
+            : "";
     };
     $("full").onclick = () => {
-      $("payment").value = paying.remaining;
+      $("payment").value = payable(paying, today()).total;
       $("payment").oninput();
     };
     $("debtForm").onsubmit = async (e) => {
       e.preventDefault();
       if (busy || !$("debtModal").open) return;
-      const amount = Number($("payment").value);
-      const d = paying;
+      const amount = +$("payment").value,
+        d = paying;
       const next = localBook().filter((x) => x.id !== d?.id);
-      let message = "Đã thêm khoản nợ.";
+      let message = "Đã thêm khoản vay.";
       if (d) {
-        const remaining = d.remaining - amount;
-        if (remaining < 0) return;
-        if (remaining) next.unshift({ ...d, remaining });
-        else if (!next.some((x) => x.id === "badge-debt"))
+        const post = $("post").checked;
+        const updated = settle(d, today(), amount, post);
+        next.unshift(updated);
+        if (
+          !updated.remaining &&
+          !lent &&
+          !next.some((x) => x.id === "badge-debt")
+        )
           next.push({ kind: "badge", day: "", code: "debt", id: "badge-debt" });
         message =
           d.name +
           " · " +
-          (remaining ? "Còn nợ " + money(remaining) : "Đã trả xong ✓");
-        if ($("post").checked)
+          (updated.remaining
+            ? "Còn " + money(payable(updated, today()).total)
+            : lent
+              ? "Đã thu đủ ✓"
+              : "Đã trả xong ✓");
+        if (post)
           next.unshift({
             id: crypto.randomUUID(),
             day: today(),
-            kind: "Chi",
+            kind: lent ? "Thu" : "Chi",
             category: "Khác",
-            sub: "Trả nợ",
+            sub: lent ? "Thu nợ" : "Trả nợ",
             amount,
             note: d.name,
           });
       } else
         next.unshift({
           id: crypto.randomUUID(),
-          day: "",
           kind: "debt",
+          day: "",
           name: $("debtName").value.trim(),
           original: amount,
           remaining: amount,
+          lent,
+          start: $("loanDate").value,
+          due: $("dueDate").value,
+          rate: +$("rate").value,
+          payments: [],
         });
       if (await persist(next)) {
         $("debtModal").close();
-        $("debtMessage").textContent = message;
         render();
+        $("debtMessage").textContent = message;
       }
     };
-    document.querySelectorAll(".overview button").forEach((button) => {
-      const tab = $(button.dataset.tab);
-      button.onclick = () => {
-        tab.click();
-        tab.focus();
-        tab.scrollIntoView({ block: "nearest" });
-      };
-    });
     function renderDebts() {
-      const debts = localBook().filter((x) => x.kind === "debt");
+      const now = today(),
+        all = localBook().filter((x) => x.kind === "debt");
+      const pending = owner && !demo && !ready;
+      const total = (side) =>
+        all
+          .filter((d) => !!d.lent === side && d.remaining)
+          .reduce((n, d) => n + payable(d, now).total, 0);
+      $("owed").textContent = $("debtTotal").textContent = pending
+        ? "—"
+        : money(total(false));
+      $("receivable").textContent = pending ? "—" : money(total(true));
       $("newDebt").disabled = $("add").disabled;
-      $("debtForm").inert = busy;
-      $("debtList").inert = busy;
-      $("owed").textContent =
-        owner && !demo && !ready
-          ? "—"
-          : money(debts.reduce((n, d) => n + d.remaining, 0));
-      $("debtTotal").textContent = $("owed").textContent;
-      $("debtCount").textContent =
-        owner && !demo && !ready
-          ? "Đang chờ dữ liệu"
-          : debts.length
-            ? debts.length + " khoản chưa trả hết"
-            : "Không có khoản nợ nào.";
+      $("newDebt").textContent = lent ? "＋ Cho vay" : "＋ Thêm khoản nợ";
+      $("borrow").classList.toggle("primary", !lent);
+      $("lend").classList.toggle("primary", lent);
+      $("debtForm").inert = $("debtList").inert = busy;
+      $("debtMessage").textContent = "";
       $("debtList").replaceChildren();
-      for (const d of debts) {
+      $("archive").replaceChildren();
+      const side = all
+        .filter((x) => !!x.lent === lent)
+        .sort((a, b) => (a.due || "9999").localeCompare(b.due || "9999"));
+      let overdue = 0;
+      for (const d of side) {
+        const { total, interest } = payable(d, now);
         const card = document.createElement("section");
-        card.style.marginBottom = "14px";
         card.innerHTML =
-          '<div class="row"><h2 style="overflow-wrap:anywhere"></h2><b class="out"></b></div><progress></progress><div class="row"><small></small><button>Trả nợ</button></div>';
-        const part = (k) => card.querySelector(k);
-        part("h2").textContent = d.name;
-        part("b").textContent = "Còn " + money(d.remaining);
-        part("progress").max = d.original;
-        part("progress").value = d.original - d.remaining;
-        part("small").textContent =
-          "Đã trả " +
-          money(d.original - d.remaining) +
-          " / " +
-          money(d.original);
-        part("button").onclick = () => debtEditor(d);
-        $("debtList").append(card);
+          '<div class="row"><h2></h2><b></b></div><p></p><progress></progress><div></div><details><summary>Lịch sử thanh toán</summary></details>';
+        const q = (k) => card.querySelector(k);
+        q("h2").textContent = d.name;
+        q("b").textContent = d.remaining
+          ? "Còn " + money(total)
+          : lent
+            ? "Đã thu đủ"
+            : "Đã trả xong";
+        q("b").className = lent || !d.remaining ? "in" : "out";
+        q("p").textContent =
+          (d.start ? "Ngày vay " + fmtDate(d.start) : "Khoản cũ") +
+          " · " +
+          (d.rate || 0) +
+          "%/năm" +
+          (d.due ? " · Hạn " + fmtDate(d.due) : "");
+        if (d.remaining && d.due && d.due <= now) {
+          q("p").className = "out";
+          q("p").textContent +=
+            d.due === now
+              ? " · Đến hạn hôm nay"
+              : " · Quá hạn " + daysBetween(d.due, now) + " ngày";
+          if (d.due < now) overdue++;
+        }
+        q("progress").max = d.original;
+        q("progress").value = d.original - d.remaining;
+        detail(
+          card,
+          "Gốc còn lại / ban đầu",
+          money(d.remaining) + " / " + money(d.original),
+        );
+        if (d.rate) detail(card, "Lãi chưa trả", money(interest));
+        const history = q("details"),
+          payments = d.payments || [];
+        const old =
+          d.original -
+          d.remaining -
+          payments.reduce((s, p) => s + p.principal, 0);
+        if (old) detail(history, "Đã trả trước khi có lịch sử", money(old));
+        for (const p of [...payments].reverse())
+          detail(
+            history,
+            fmtDate(p.date) +
+              " · Gốc " +
+              money(p.principal) +
+              " · Lãi " +
+              money(p.fee) +
+              (p.post ? " · Đã ghi sổ" : ""),
+            money(p.amount),
+          );
+        if (!old && !payments.length) history.append("Chưa có thanh toán.");
+        if (d.remaining) {
+          const btn = document.createElement("button");
+          btn.textContent = lent ? "Thu nợ" : "Trả nợ";
+          btn.onclick = () => debtEditor(d);
+          card.append(btn);
+        }
+        $(d.remaining ? "debtList" : "archive").append(card);
       }
+      const count = side.filter((d) => d.remaining).length;
+      $("debtCount").textContent = pending
+        ? "Đang chờ dữ liệu"
+        : count + " khoản đang theo dõi · " + overdue + " quá hạn";
+      $("debtCount").className = overdue ? "out" : "";
+      $("closedTitle").textContent =
+        "Đã tất toán (" + (side.length - count) + ")";
+      $("closed").hidden = side.length === count;
     }
     // Allocation transfers change only the jar offsets. Derive spending from the
     // ledger so editing or deleting an entry automatically reconciles its jar.
@@ -1830,15 +2250,21 @@
         $("jars").append(card);
       });
     }
-    function switchView(wishes, debts = false, jars = false) {
+    function switchView(wishes, debts = false, jars = false, reports = false) {
+      $("reports").hidden = !reports;
+      $("reportsTab").classList.toggle("primary", reports);
+      drawReport();
       $("funds").hidden = !jars;
       $("fundTab").classList.toggle("primary", jars);
       $("debts").hidden = !debts;
       $("debtTab").classList.toggle("primary", debts);
 
-      $("ledger").hidden = wishes || debts || jars;
+      $("ledger").hidden = wishes || debts || jars || reports;
       $("wishes").hidden = !wishes;
-      $("ledgerTab").classList.toggle("primary", !wishes && !debts && !jars);
+      $("ledgerTab").classList.toggle(
+        "primary",
+        !wishes && !debts && !jars && !reports,
+      );
       $("wishTab").classList.toggle("primary", wishes);
     }
     $("ledgerTab").onclick = () => switchView(false);
