@@ -2109,11 +2109,21 @@
       $("moving").hidden = action !== "move";
       $("jarName").value = j?.name || "";
       $("dropJar").hidden = action !== "edit";
-      $("jarValue").style.display = action === "edit" ? "none" : "grid";
-      $("fundAmount").disabled = action === "edit";
-      $("fundAmount").value = action === "move" ? "" : 0;
-      $("valueText").textContent =
-        action === "move" ? "Số tiền chuyển (VNĐ)" : "Phân bổ ban đầu (VNĐ)";
+      const amount = $("fundAmount");
+      amount.required = action === "move";
+      amount.min = 1;
+      amount.removeAttribute("max");
+      amount.value = action === "edit" ? j.goal || "" : "";
+      $("valueText").textContent = action === "move"
+        ? "Số tiền chuyển (VNĐ)"
+        : "Mục tiêu (VNĐ, không bắt buộc)";
+      if (action !== "move") {
+        $("fundHint").textContent = action === "new"
+          ? "Hũ mới bắt đầu từ 0 ₫. Chọn Chuyển vào sau khi tạo để nạp tiền."
+          : "Đổi mục tiêu không làm thay đổi số dư. Xóa hũ sẽ trả tiền về phần chưa chia và giữ các giao dịch.";
+        $("jarModal").showModal();
+        return;
+      }
       const list = jarOptions();
       fillSelect("fromJar", list);
       function update() {
@@ -2124,12 +2134,8 @@
         );
         const dest = j?.id || "";
         if (dest !== src.id) $("toJar").value = dest;
-        $("fundAmount").min = action === "move" ? 1 : 0;
-        $("fundAmount").max = Math.max(0, src.left);
-        $("fundHint").textContent =
-          action === "edit"
-            ? "Xóa hũ sẽ trả tiền về phần chưa chia và giữ các giao dịch."
-            : "Có thể chuyển " + money(Math.max(0, src.left));
+        amount.max = Math.max(0, src.left);
+        $("fundHint").textContent = "Có thể chuyển " + money(Math.max(0, src.left));
       }
       $("fromJar").onchange = update;
       update();
@@ -2154,6 +2160,8 @@
       e.preventDefault();
       const next = localBook().slice(),
         value = +$("fundAmount").value;
+      if (!Number.isSafeInteger(value) || value < 0 || (mode === "move" && !value))
+        return alert("Kiểm tra lại số tiền.");
       if (mode === "move") {
         const from = $("fromJar").value,
           to = $("toJar").value;
@@ -2183,14 +2191,15 @@
         return alert("Tên hũ đã được dùng.");
       if (mode === "edit")
         return commitJars(
-          next.map((x) => (x.id === selected.id ? { ...x, name } : x)),
+          next.map((x) => (x.id === selected.id ? { ...x, name, goal: value } : x)),
         );
       next.push({
         id: crypto.randomUUID(),
         day: "",
         kind: "jar",
         name,
-        base: value,
+        base: 0,
+        goal: value,
       });
       return commitJars(next);
     };
@@ -2238,7 +2247,7 @@
         left.textContent = money(j.left);
         left.style.color = j.left < 0 ? "#ffa998" : color;
         card.querySelector("p").textContent =
-          "Đã chi từ hũ · " + money(j.spent);
+          (j.goal ? "Mục tiêu " + money(j.goal) + " · " : "") + "Đã chi từ hũ · " + money(j.spent);
         const [edit, move, spend] = card.querySelectorAll("button");
         edit.onclick = () => jarDialog("edit", j);
         move.onclick = () => jarDialog("move", j);
