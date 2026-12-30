@@ -936,7 +936,8 @@
   <script src="finance.js"></script>
   <script src="mood.js"></script>
   <script>
-    const db = window.supabase?.createClient(
+    const portfolioDemo = new URLSearchParams(location.search).get("demo") === "1";
+    const db = !portfolioDemo && window.supabase?.createClient(
       "https://mttyhhcxjeplzmfvwpyd.supabase.co",
       "sb_publishable_4gi6syG735cdQkiyvu2cmQ_uotlzXWW",
       { auth: { flowType: "pkce" } },
@@ -979,7 +980,7 @@
       raw,
       rows = [];
     try {
-      raw = localStorage.getItem(key);
+      raw = portfolioDemo ? null : localStorage.getItem(key);
       real = JSON.parse(raw || "[]");
     } catch {
       alert("Không đọc được dữ liệu. Hãy kiểm tra quyền lưu trữ.");
@@ -996,6 +997,7 @@
     $("next").onclick = () => changeMonth(1);
     $("demo").onclick = () => {
       $("debtMessage").textContent = "";
+      if (portfolioDemo && demo) return location.reload();
       demo = !demo;
       if (demo)
         samples = [
@@ -1026,7 +1028,7 @@
             "Ăn uống",
           ][i],
           amount: [18000, 4500, 620, 150, 210, 85][i] * 1000,
-          day: month + "-0" + (i + 1),
+          day: portfolioDemo ? today().slice(0, 8) + String(Math.min(i+1, Number(today().slice(-2)))).padStart(2,"0") : month + "-0" + (i + 1),
         }));
       if (demo)
         samples.push({
@@ -1037,6 +1039,23 @@
           cost: 2000000,
           saved: 1250000,
         });
+      if (portfolioDemo) {
+        samples.push(
+          {id:"vacation",kind:"jar",name:"Du lịch",base:2500000,goal:8000000,day:""},
+          {id:"safety",kind:"jar",name:"Dự phòng",base:3000000,goal:10000000,day:""},
+          {id:"loan",kind:"debt",name:"Tiền mua laptop",original:5000000,remaining:5000000,lent:false,day:"",start:today(),due:"",rate:0,payments:[]}
+        );
+        for (let i=1;i<=11;i++) {
+          const d=new Date(month+"-01T00:00Z");
+          d.setUTCMonth(d.getUTCMonth()-i);
+          const prefix=d.toISOString().slice(0,8);
+          samples.push(
+            {...samples[0], id:"salary"+i, day:prefix+"01", amount:15000000+i%3*1000000},
+            {...samples[1], id:"rent"+i, day:prefix+"03",amount:4500000},
+            {...samples[2], id:"expenses"+i, day:prefix+"14",note:"Sinh hoạt",amount:4500000+i%4*1000000}
+          );
+        }
+      }
       render();
     };
     function netToDate(book) {
@@ -1232,7 +1251,7 @@
       drawMood();
       $("period").textContent =
         "Tháng " + month.slice(5) + " / " + month.slice(0, 4);
-      $("demo").textContent = demo ? "Thoát chế độ mẫu" : "Xem dữ liệu mẫu";
+      $("demo").textContent = portfolioDemo ? "Đặt lại demo" : demo ? "Thoát chế độ mẫu" : "Xem dữ liệu mẫu";
       $("status").textContent = demo
         ? "Dữ liệu mẫu · Thay đổi sẽ mất khi thoát."
         : owner
@@ -2541,9 +2560,13 @@
         alert("Không thể kết nối tài khoản. Vui lòng thử lại.");
       }
     };
-    render();
+    if (portfolioDemo) {
+      $("auth").style.display = $("transfer").style.display = "none";
+      $("sync").textContent = "Demo · Dữ liệu giả lập, tải lại để đặt lại";
+      $("demo").click();
+    } else render();
     if (db)
       db.auth.onAuthStateChange((event, session) => account(session?.user));
-    else $("sync").textContent = "Google không khả dụng · Chỉ lưu trên máy";
+    else if (!portfolioDemo) $("sync").textContent = "Google không khả dụng · Chỉ lưu trên máy";
   </script>
 </html>
